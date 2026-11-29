@@ -109,7 +109,7 @@ def license_class(lic: str | None) -> str:
 _last_request = 0.0
 
 
-def _get(url: str, retries: int = 5) -> str:
+def http_get(url: str, retries: int = 5) -> str:
     global _last_request
     for attempt in range(retries):
         wait = MIN_DELAY - (time.monotonic() - _last_request)
@@ -144,7 +144,7 @@ def search_candidates(max_total: int, terms=None, categories=None, page_size: in
             f"&start={start}&max_results={min(page_size, max_total - len(found))}"
             "&sortBy=relevance&sortOrder=descending"
         )
-        page = parse_atom(_get(url))
+        page = parse_atom(http_get(url))
         if not page:
             break
         for item in page:
@@ -158,7 +158,7 @@ def fetch_record(arxiv_id: str) -> dict:
         f"{OAI_URL}?verb=GetRecord&identifier={urllib.parse.quote('oai:arXiv.org:' + arxiv_id)}"
         "&metadataPrefix=arXiv"
     )
-    return parse_oai_record(_get(url))
+    return parse_oai_record(http_get(url))
 
 
 def main(argv: list[str] | None = None) -> None:
