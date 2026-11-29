@@ -39,6 +39,10 @@ def _clean(text: str) -> str:
     return text.strip()
 
 
+def _slug(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
 def _classes(attrs) -> set[str]:
     return set((dict(attrs).get("class") or "").split())
 
@@ -54,6 +58,8 @@ class _Parser(HTMLParser):
         self._heading: dict | None = None
         self._tag_depth = 0
         self._unnumbered = 0
+        self._used_labels: set[str] = set()
+        self.heading_kinds: Counter = Counter()
 
     # --- helpers -------------------------------------------------------
     def _emit(self, text: str) -> None:
@@ -71,6 +77,7 @@ class _Parser(HTMLParser):
         full = _norm("".join(h["buf"]))
         tag_text = _norm("".join(h["tagbuf"]))
         kind = h["kind"]
+        self.heading_kinds[kind] += 1
         title = full[len(tag_text):].strip() if tag_text and full.startswith(tag_text) else full
         label = re.sub(r"^Appendix\s+", "", tag_text).rstrip(".").strip() or None
         if kind == "document":
@@ -80,7 +87,11 @@ class _Parser(HTMLParser):
                 label = "abstract"
             elif label is None and kind != "bibliography":
                 self._unnumbered += 1
-                label = f"u{self._unnumbered}"
+                label = _slug(title) or f"u{self._unnumbered}"
+                if label in self._used_labels:
+                    label = f"{label}-{self._unnumbered}"
+            if label:
+                self._used_labels.add(label)
             sec = {"kind": kind, "label": label, "title": title, "buf": [], "skip": kind == "bibliography"}
             self.sections.append(sec)
             self._cur = sec
@@ -157,13 +168,26 @@ def parse_sections(html: str) -> dict:
         sections.append(
             {"kind": s["kind"], "label": s["label"], "title": s["title"], "text": text, "n_chars": len(text)}
         )
-    return {"title": parser.title, "sections": sections}
+    return {"title": parser.title, "sections": sections, "heading_kinds": dict(parser.heading_kinds)}
+
+
+def usability_issues(parsed: dict, min_sections: int = 3, min_chars: int = 5000) -> list[str]:
+    """Reasons why a parsed page does not look like a real paper (empty list = usable)."""
+    issues = []
+    if not parsed["title"]:
+        issues.append("no_title")
+    body = [s for s in parsed["sections"] if s["kind"] in {"section", "appendix"}]
+    if len(body) < min_sections:
+        issues.append(f"few_sections({len(body)})")
+    total = sum(s["n_chars"] for s in body)
+    if total < min_chars:
+        issues.append(f"short_text({total})")
+    return issues
 
 
 def is_usable(parsed: dict, min_sections: int = 3, min_chars: int = 5000) -> bool:
     """A real paper has a title, several numbered sections and a reasonable amount of text."""
-    body = [s for s in parsed["sections"] if s["kind"] in {"section", "appendix"}]
-    return bool(parsed["title"]) and len(body) >= min_sections and sum(s["n_chars"] for s in body) >= min_chars
+    return not usability_issues(parsed, min_sections, min_chars)
 
 
 def fetch_html(arxiv_id: str, cache_dir: Path) -> str | None:
@@ -202,12 +226,15 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--out", default="data/processed/sections.jsonl")
     ap.add_argument("--cache", default="data/raw/html")
     ap.add_argument("--limit", type=int, default=30)
+    ap.add_argument("--show", default=None, help="print the outline of this arXiv id")
+    ap.add_argument("--section", default=None, help="with --show: print the full text of this section label")
     args = ap.parse_args(argv)
 
     with open(args.candidates, encoding="utf-8") as f:
         rows = [json.loads(line) for line in f if line.strip()][: args.limit]
 
     statuses: Counter = Counter()
+    parsed_by_id: dict[str, dict] = {}
     first_ok = None
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -215,25 +242,33 @@ def main(argv: list[str] | None = None) -> None:
         for row in rows:
             html = fetch_html(row["id"], Path(args.cache))
             if html is None:
-                status, parsed = "no_html", {"title": "", "sections": []}
+                status, parsed = "no_html", {"title": "", "sections": [], "heading_kinds": {}}
             else:
                 parsed = parse_sections(html)
                 status = "ok" if is_usable(parsed) else "unusable"
+            parsed_by_id[row["id"]] = parsed
             statuses[status] += 1
             sizes = [s["n_chars"] for s in parsed["sections"]] or [0]
-            total = sum(sizes)
-            print(f"{row['id']:<12} {status:<9} sections={len(parsed['sections']):>3} chars={total:>7} "
-                  f"min={min(sizes):>6} max={max(sizes):>6}")
+            empty = sum(1 for sec in parsed["sections"] if sec["n_chars"] == 0)
+            print(f"{row['id']:<12} {status:<9} sections={len(parsed['sections']):>3} empty={empty:>2} "
+                  f"chars={sum(sizes):>7} min={min(sizes):>6} max={max(sizes):>6}")
+            if status == "unusable":
+                print(f"{'':<12} issues={usability_issues(parsed)} headings={parsed['heading_kinds']}")
             if status == "ok" and first_ok is None:
-                first_ok = (row["id"], parsed)
+                first_ok = row["id"]
             fout.write(json.dumps({"id": row["id"], "status": status, "license_class": row.get("license_class"),
                                    "title": parsed["title"], "sections": parsed["sections"]},
                                   ensure_ascii=False) + "\n")
 
     print("\nstatus counts:", dict(statuses))
-    if first_ok:
-        print(f"\noutline of {first_ok[0]}: {first_ok[1]['title']}")
-        print(_outline(first_ok[1]))
+    shown = args.show or first_ok
+    if shown in parsed_by_id and parsed_by_id[shown]["sections"]:
+        print(f"\noutline of {shown}: {parsed_by_id[shown]['title']}")
+        print(_outline(parsed_by_id[shown]))
+        if args.section:
+            match = [s for s in parsed_by_id[shown]["sections"] if s["label"] == args.section]
+            print(f"\n=== section {args.section} of {shown} ===")
+            print(match[0]["text"] if match else "(no such section label)")
 
 
 if __name__ == "__main__":
