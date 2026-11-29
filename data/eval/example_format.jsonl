@@ -1,0 +1,2 @@
+{"id": "ex-001", "lang": "en", "question": "FORMAT EXAMPLE ONLY: which method is described in paper X?", "type": "factoid", "split": "dev", "gold_docs": ["0000.00000"], "gold_sections": ["0000.00000:3.1"], "answer": "placeholder"}
+{"id": "ex-002", "lang": "ru", "question": "ТОЛЬКО ПРИМЕР ФОРМАТА: вопрос, ответа на который нет в корпусе", "type": "unanswerable", "split": "dev", "gold_docs": [], "gold_sections": [], "answer": null}
