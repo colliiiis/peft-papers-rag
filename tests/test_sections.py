@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from peft_rag.sections import fetch_html, is_usable, parse_sections
+from peft_rag.sections import fetch_html, is_usable, parse_sections, usability_issues
 
 # Hand-written page. Heading markup copied from a real arXiv/LaTeXML page (LoRA, 2106.09685);
 # the body markup (paragraphs, math, tables, footer) follows LaTeXML conventions but is simplified.
@@ -28,6 +28,10 @@ PAGE = """<html><body>
 the Optimal Rank <math alttext="r"><mi>r</mi></math>?</h2>
 <p class="ltx_p">Third section.</p>
 </section>
+<section class="ltx_section">
+<h2 class="ltx_title ltx_title_section">Limitations</h2>
+<p class="ltx_p">Small corpus.</p>
+</section>
 <section class="ltx_bibliography">
 <h2 class="ltx_title ltx_title_bibliography">References</h2>
 <ul class="ltx_biblist"><li class="ltx_bibitem">Houlsby et al. Adapters.</li></ul>
@@ -49,7 +53,7 @@ def test_labels_and_titles():
     parsed = parse_sections(PAGE)
     assert parsed["title"] == "LoRA: Low-Rank Adaptation of Large Language Models"
     labels = [s["label"] for s in parsed["sections"]]
-    assert labels == ["abstract", "1", "2", "2.1", "3", "A", "A.1"]
+    assert labels == ["abstract", "1", "2", "2.1", "3", "limitations", "A", "A.1"]
     by_label = {s["label"]: s for s in parsed["sections"]}
     assert by_label["3"]["title"] == "Choosing the Optimal Rank r?"
     assert by_label["A"]["title"] == "Dataset Details"
@@ -83,3 +87,16 @@ def test_fetch_uses_cache_without_network(tmp_path: Path):
     (tmp_path / "2222.22222.404").touch()
     assert fetch_html("1111.11111", tmp_path) == "<html>cached</html>"
     assert fetch_html("2222.22222", tmp_path) is None
+
+
+def test_usability_issues_are_explained():
+    assert usability_issues(parse_sections(STUB)) == ["no_title", "few_sections(0)", "short_text(0)"]
+    assert usability_issues(parse_sections(PAGE), min_sections=3, min_chars=10) == []
+
+
+def test_heading_kinds_are_counted():
+    kinds = parse_sections(PAGE)["heading_kinds"]
+    assert kinds["section"] == 4  # 1, 2, 3 and the unnumbered Limitations
+    assert kinds["subsection"] == 2
+    assert kinds["paragraph"] == 1
+    assert kinds["bibliography"] == 1
