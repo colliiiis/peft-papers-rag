@@ -24,7 +24,7 @@ HTML_URL = "https://arxiv.org/html/{arxiv_id}"
 HEADING_TAGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
 SKIP_TAGS = {"script", "style", "nav", "svg", "noscript", "footer", "header", "button"}
 SECTION_KINDS = {"abstract", "section", "subsection", "subsubsection", "appendix"}
-NEWLINE_AFTER = {"p", "li", "tr", "figcaption"}
+BODY_KINDS = {"section", "subsection", "subsubsection", "appendix"}
 
 
 def _norm(text: str) -> str:
@@ -59,6 +59,7 @@ class _Parser(HTMLParser):
         self._tag_depth = 0
         self._unnumbered = 0
         self._used_labels: set[str] = set()
+        self._tables: list[bool] = []
         self.heading_kinds: Counter = Counter()
 
     # --- helpers -------------------------------------------------------
@@ -96,7 +97,8 @@ class _Parser(HTMLParser):
             self.sections.append(sec)
             self._cur = sec
         elif self._cur is not None and not self._cur["skip"]:
-            self._cur["buf"].append(f"\n{full}. ")  # paragraph-level heading stays inline
+            end = "" if full[-1:] in ".:!?" else "."
+            self._cur["buf"].append(f"\n{full}{end} ")  # paragraph-level heading stays inline
 
     # --- HTMLParser hooks ---------------------------------------------
     def handle_starttag(self, tag, attrs):
@@ -108,14 +110,23 @@ class _Parser(HTMLParser):
             self._skip = 1
             return
         if tag == "math":
-            alt = dict(attrs).get("alttext")
+            attr = dict(attrs)
+            alt = attr.get("alttext")
             if alt and not self._math:
-                self._emit(alt)
+                if self._heading is not None:
+                    self._emit(alt)
+                elif attr.get("display") == "block":
+                    self._emit(f"$${alt}$$")
+                else:
+                    self._emit(f"${alt}$")
             self._math += 1
             return
         if self._math:
             return
         classes = _classes(attrs)
+        if tag == "table":
+            self._tables.append(any("eqn" in c or "equation" in c for c in classes))
+            return
         if tag in HEADING_TAGS and "ltx_title" in classes:
             kind = next((c[len("ltx_title_"):] for c in classes if c.startswith("ltx_title_")), "other")
             self._heading = {"tag": tag, "kind": kind, "buf": [], "tagbuf": []}
@@ -142,17 +153,27 @@ class _Parser(HTMLParser):
             elif tag == self._heading["tag"]:
                 self._finish_heading()
             return
+        if tag == "table" and self._tables:
+            self._tables.pop()
+            if self._cur is not None and not self._cur["skip"]:
+                self._cur["buf"].append("\n")
+            return
         if self._cur is None or self._cur["skip"]:
             return
-        if tag in NEWLINE_AFTER:
+        in_table = bool(self._tables)
+        in_equation = in_table and self._tables[-1]
+        if tag == "tr":
             self._cur["buf"].append("\n")
         elif tag in {"td", "th"}:
-            self._cur["buf"].append(" | ")
+            self._cur["buf"].append(" " if in_equation else " | ")
+        elif tag in {"p", "li", "figcaption"}:
+            self._cur["buf"].append(" " if in_table else "\n")
 
     def handle_data(self, data):
         if self._skip or self._math:
             return
-        self._emit(data)
+        # Newlines in the HTML source are just whitespace; real line breaks come from block tags.
+        self._emit(re.sub(r"\s+", " ", data))
 
 
 def parse_sections(html: str) -> dict:
@@ -172,21 +193,23 @@ def parse_sections(html: str) -> dict:
 
 
 def usability_issues(parsed: dict, min_sections: int = 3, min_chars: int = 5000) -> list[str]:
-    """Reasons why a parsed page does not look like a real paper (empty list = usable)."""
+    """Reasons why a parsed page does not look like a real paper (empty list = usable).
+
+    Text of subsections counts too: many papers keep most text below the top-level headings.
+    The title is not required here, it can be taken from the arXiv metadata instead.
+    """
     issues = []
-    if not parsed["title"]:
-        issues.append("no_title")
-    body = [s for s in parsed["sections"] if s["kind"] in {"section", "appendix"}]
-    if len(body) < min_sections:
-        issues.append(f"few_sections({len(body)})")
-    total = sum(s["n_chars"] for s in body)
+    top = [s for s in parsed["sections"] if s["kind"] in {"section", "appendix"}]
+    if len(top) < min_sections:
+        issues.append(f"few_sections({len(top)})")
+    total = sum(s["n_chars"] for s in parsed["sections"] if s["kind"] in BODY_KINDS)
     if total < min_chars:
         issues.append(f"short_text({total})")
     return issues
 
 
 def is_usable(parsed: dict, min_sections: int = 3, min_chars: int = 5000) -> bool:
-    """A real paper has a title, several numbered sections and a reasonable amount of text."""
+    """A real paper has several top-level sections and a reasonable amount of text."""
     return not usability_issues(parsed, min_sections, min_chars)
 
 
@@ -257,7 +280,7 @@ def main(argv: list[str] | None = None) -> None:
             if status == "ok" and first_ok is None:
                 first_ok = row["id"]
             fout.write(json.dumps({"id": row["id"], "status": status, "license_class": row.get("license_class"),
-                                   "title": parsed["title"], "sections": parsed["sections"]},
+                                   "title": parsed["title"] or row.get("title", ""), "sections": parsed["sections"]},
                                   ensure_ascii=False) + "\n")
 
     print("\nstatus counts:", dict(statuses))
