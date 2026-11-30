@@ -28,9 +28,34 @@ def test_core_method_without_title_term_needs_several_abstract_terms():
     assert r["tier"] == "A2"
 
 
-def test_off_domain_title_goes_to_review_not_to_drop():
-    r = classify(rec("2312.08079", "Extending Whisper with prompt tuning to target-speaker ASR"))
-    assert r["tier"] == "B" and "whisper" in r["flags"]
+def test_pure_speech_paper_is_out_of_scope():
+    r = classify(rec("2312.08079", "Extending Whisper with prompt tuning to target-speaker ASR",
+                     "Prompt tuning for speech recognition."))
+    assert r["tier"] == "drop" and r["reason"] == "non_text_domain"
+
+
+def test_vision_language_paper_goes_to_review():
+    r = classify(rec("2505.00001", "LoRA for Vision-Language Models",
+                     "We adapt vision-language models to images with LoRA; the language model stays frozen."))
+    assert r["tier"] == "B" and r["flags"] == ["vision"]
+
+
+def test_mixed_abstract_goes_to_review():
+    r = classify(rec("2505.00002", "Adapters for Class-Incremental Learning",
+                     "Adapters on a pre-trained ViT for image classification and video segmentation; text prompts help."))
+    assert r["tier"] == "B" and r["reason"] == "mixed_domain"
+
+
+def test_hate_speech_is_not_a_speech_modality():
+    r = classify(rec("2510.16985", "Parameter-Efficient Fine-Tuning for Bengali Hate Speech Detection",
+                     "We compare LoRA and QLoRA on text classification with LLMs."))
+    assert r["tier"] == "A" and r["flags"] == []
+
+
+def test_text_to_image_is_not_a_text_signal():
+    r = classify(rec("2412.02352", "LoRA Diffusion: Zero-Shot LoRA Synthesis",
+                     "LoRA personalises text-to-image diffusion models."))
+    assert r["tier"] == "drop" and r["reason"] == "non_text_domain"
 
 
 def test_drop_rules():
@@ -85,3 +110,11 @@ def test_build_caps_with_seeded_sampling(tmp_path):
     a = (tmp_path / "c1" / "corpus.csv").read_text(encoding="utf-8")
     b = (tmp_path / "c2" / "corpus.csv").read_text(encoding="utf-8")
     assert a == b and len(a.strip().splitlines()) == 3
+
+
+def test_audit_prints_only_kept_papers(tmp_path, capsys):
+    scored = tmp_path / "scored.jsonl"
+    _write_scored(scored)
+    main(["audit", "--scored", str(scored), "--n", "10"])
+    out = capsys.readouterr().out
+    assert "2401.00001" in out and "2401.00002" not in out and "2401.00004" not in out
