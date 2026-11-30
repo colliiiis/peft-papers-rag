@@ -62,7 +62,7 @@ def test_labels_and_titles():
 def test_text_extraction():
     by_label = {s["label"]: s for s in parse_sections(PAGE)["sections"]}
     intro = by_label["1"]["text"]
-    assert "Rank r matters." in intro
+    assert "Rank $r$ matters." in intro
     assert "Terminologies and Conventions." in intro  # paragraph heading kept inline
     assert "We use Transformer terms." in intro
     assert "Method | Score |" in by_label["2.1"]["text"]
@@ -90,7 +90,7 @@ def test_fetch_uses_cache_without_network(tmp_path: Path):
 
 
 def test_usability_issues_are_explained():
-    assert usability_issues(parse_sections(STUB)) == ["no_title", "few_sections(0)", "short_text(0)"]
+    assert usability_issues(parse_sections(STUB)) == ["few_sections(0)", "short_text(0)"]
     assert usability_issues(parse_sections(PAGE), min_sections=3, min_chars=10) == []
 
 
@@ -100,3 +100,54 @@ def test_heading_kinds_are_counted():
     assert kinds["subsection"] == 2
     assert kinds["paragraph"] == 1
     assert kinds["bibliography"] == 1
+
+
+def test_subsection_text_counts_towards_usability():
+    # Top-level sections are empty parents; all text sits in subsections (common in real papers).
+    body = "<p class='ltx_p'>" + "word " * 400 + "</p>"
+    html = "<html><body>" + "".join(
+        f"<h2 class='ltx_title ltx_title_section'><span class='ltx_tag ltx_tag_section'>{i} </span>S{i}</h2>"
+        f"<h3 class='ltx_title ltx_title_subsection'><span class='ltx_tag ltx_tag_subsection'>{i}.1 </span>Sub</h3>{body}"
+        for i in range(1, 5)
+    ) + "</body></html>"
+    parsed = parse_sections(html)
+    assert parsed["title"] == ""          # no document title is fine
+    assert usability_issues(parsed) == []
+
+
+EQ_PAGE = """<html><body>
+<h2 class="ltx_title ltx_title_section"><span class="ltx_tag ltx_tag_section">1 </span>Method</h2>
+<h4 class="ltx_title ltx_title_paragraph">Datasets.</h4>
+<p class="ltx_p">Let <math alttext="W" display="inline"><mi>W</mi></math> be a matrix:</p>
+<table class="ltx_equation ltx_eqn_table"><tbody><tr class="ltx_equation">
+<td class="ltx_eqn_cell ltx_eqn_center_padleft"></td>
+<td class="ltx_eqn_cell ltx_eqn_eq"><math alttext="y=Wx" display="block"><mi>y</mi></math></td>
+<td class="ltx_eqn_cell ltx_eqn_eqno"><span class="ltx_tag ltx_tag_equation">(1)</span></td>
+</tr></tbody></table>
+<table class="ltx_tabular"><tr><td><p class="ltx_p">Method</p></td><td><p class="ltx_p">Score</p></td></tr>
+<tr><td><p class="ltx_p">LoRA</p></td><td><p class="ltx_p">91.2</p></td></tr></table>
+</body></html>"""
+
+
+def test_equation_tables_are_not_flattened_like_data_tables():
+    text = parse_sections(EQ_PAGE)["sections"][0]["text"]
+    assert "$$y=Wx$$ (1)" in text
+    assert "y=Wx$$ |" not in text
+
+
+def test_data_table_rows_stay_on_one_line():
+    text = parse_sections(EQ_PAGE)["sections"][0]["text"]
+    assert "Method | Score |\nLoRA | 91.2 |" in text
+
+
+def test_paragraph_heading_gets_a_single_period():
+    text = parse_sections(EQ_PAGE)["sections"][0]["text"]
+    assert "Datasets." in text and "Datasets.." not in text
+
+
+def test_source_newlines_are_not_line_breaks():
+    html = (
+        "<h2 class='ltx_title ltx_title_section'><span class='ltx_tag ltx_tag_section'>1 </span>A</h2>"
+        "<p class='ltx_p'>learnable\nsoft prompt\n  embeddings.</p>"
+    )
+    assert parse_sections(html)["sections"][0]["text"] == "learnable soft prompt embeddings."
