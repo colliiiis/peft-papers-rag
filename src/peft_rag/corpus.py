@@ -1,5 +1,6 @@
 """Topical pre-filter for the candidate papers and the explicit corpus list.
 
+audit : print a random sample of the kept papers so you can count the off-scope ones.
 score : classify every candidate (A / A2 = keep, B = needs a human look, drop) and print the review list.
 build : write data/corpus/corpus.csv from tiers A and A2 plus the B papers you chose to keep.
 
@@ -39,6 +40,21 @@ _OFF_DOMAIN = re.compile(
 # "LoRa" the radio technology, not LoRA the fine-tuning method.
 _RADIO = re.compile(r"lorawan|lpwan|\biot\b|wireless|internet of things|long[- ]range|low[- ]power wide", re.IGNORECASE)
 
+# Scope: language models. Distinct words per domain are counted in title + abstract.
+_TEXT = re.compile(
+    r"\b(language models?|llms?|nlp|natural language|text|bert|gpt\w*|llama\w*|roberta|t5|instruction tuning|"
+    r"question answering|summari[sz]ation|translation|code generation)\b",
+    re.IGNORECASE,
+)
+_NON_TEXT = re.compile(
+    r"\b(images?|vision|visual|vit|speech|audio|asr|whisper|diffusion|robot\w*|video|segmentation|"
+    r"object detection|point clouds?|remote sensing|imaging)\b",
+    re.IGNORECASE,
+)
+# "hate speech" is text; "text-to-image" is not a language-model signal (but "image" still counts as non-text).
+_FALSE_FRIENDS = re.compile(r"hate speech|free speech", re.IGNORECASE)
+_NOT_TEXT_SIGNAL = re.compile(r"text[- ]to[- ](?:image|video|speech)", re.IGNORECASE)
+
 MIN_YEAR = 2019
 MIN_ABSTRACT_AUTO = 3   # distinct PEFT terms in the abstract needed to keep a paper whose title has none
 
@@ -55,6 +71,14 @@ def arxiv_year(arxiv_id: str) -> int | None:
     return None
 
 
+def domain_terms(title: str, abstract: str) -> tuple[list[str], list[str]]:
+    """Distinct text-domain and non-text-domain words found in title + abstract."""
+    text = _FALSE_FRIENDS.sub(" ", f"{title} {abstract}")
+    texts = sorted({m.group(0).lower() for m in _TEXT.finditer(_NOT_TEXT_SIGNAL.sub(" ", text))})
+    non_texts = sorted({m.group(0).lower() for m in _NON_TEXT.finditer(text)})
+    return texts, non_texts
+
+
 def matched_terms(text: str) -> list[str]:
     return [name for name, rx in _TERMS.items() if rx.search(text)]
 
@@ -63,7 +87,8 @@ def classify(rec: dict, min_abstract_auto: int = MIN_ABSTRACT_AUTO) -> dict:
     title, abstract = rec.get("title", "") or "", rec.get("abstract", "") or ""
     year = arxiv_year(rec["id"])
     t_terms, a_terms = matched_terms(title), matched_terms(abstract)
-    flags = sorted({m.group(0).lower() for m in _OFF_DOMAIN.finditer(title)})
+    flags = sorted({m.group(0).lower() for m in _OFF_DOMAIN.finditer(_FALSE_FRIENDS.sub(" ", title))})
+    text_terms, nontext_terms = domain_terms(title, abstract)
     terms = set(t_terms) | set(a_terms)
 
     if year is not None and year < MIN_YEAR:
@@ -74,6 +99,10 @@ def classify(rec: dict, min_abstract_auto: int = MIN_ABSTRACT_AUTO) -> dict:
         tier, reason = "drop", "no_peft_terms"
     elif not t_terms and len(a_terms) == 1:
         tier, reason = "drop", "weak_signal"
+    elif len(nontext_terms) >= 2 and not text_terms:
+        tier, reason = "drop", "non_text_domain"
+    elif len(nontext_terms) > len(text_terms):
+        tier, reason = "B", "mixed_domain"
     elif t_terms and not flags:
         tier, reason = "A", "title_term"
     elif not t_terms and len(a_terms) >= min_abstract_auto and not flags:
@@ -84,6 +113,7 @@ def classify(rec: dict, min_abstract_auto: int = MIN_ABSTRACT_AUTO) -> dict:
         "id": rec["id"], "title": title, "abstract": abstract, "year": year,
         "license_class": rec.get("license_class"), "tier": tier, "reason": reason,
         "title_terms": t_terms, "abstract_terms": a_terms, "flags": flags,
+        "text_terms": text_terms, "nontext_terms": nontext_terms,
     }
 
 
@@ -125,9 +155,20 @@ def cmd_score(args) -> None:
     print(f"\n=== review list: showing {min(args.show, len(order))} of {len(order)} tier-B papers ===")
     for i, s in enumerate(order[: args.show], 1):
         print(f"[{i:>2}] {s['id']} | {s['year']} | {s['license_class']} | "
-              f"terms={','.join(dict.fromkeys(s['title_terms'] + s['abstract_terms']))} | flags={','.join(s['flags'])}")
+              f"terms={','.join(dict.fromkeys(s['title_terms'] + s['abstract_terms']))} | flags={','.join(s['flags'])} | "
+              f"text={len(s['text_terms'])} nontext={len(s['nontext_terms'])}")
         print(f"     {s['title'][:120]}")
         print(f"     abstract: {' '.join(s['abstract'].split())[:240]}")
+
+
+def cmd_audit(args) -> None:
+    """Print a seeded random sample of automatically kept papers, to measure how many are off-scope."""
+    kept = sorted((s for s in _read_jsonl(args.scored) if s["tier"] in {"A", "A2"}), key=lambda s: s["id"])
+    sample = random.Random(args.seed).sample(kept, min(args.n, len(kept)))
+    print(f"audit sample: {len(sample)} of {len(kept)} automatically kept papers (seed={args.seed})")
+    for i, s in enumerate(sample, 1):
+        print(f"[{i:>2}] {s['id']} | {s['tier']} | {s['title'][:120]}")
+        print(f"     abstract: {' '.join(s['abstract'].split())[:200]}")
 
 
 def cmd_build(args) -> None:
@@ -179,6 +220,11 @@ def main(argv: list[str] | None = None) -> None:
     sc.add_argument("--out", default="data/processed/scored.jsonl")
     sc.add_argument("--show", type=int, default=60, help="how many tier-B papers to print")
     sc.set_defaults(func=cmd_score)
+    au = sub.add_parser("audit", help="sample automatically kept papers to estimate the error rate")
+    au.add_argument("--scored", default="data/processed/scored.jsonl")
+    au.add_argument("--n", type=int, default=40)
+    au.add_argument("--seed", type=int, default=7)
+    au.set_defaults(func=cmd_audit)
     bd = sub.add_parser("build", help="write the explicit corpus list")
     bd.add_argument("--scored", default="data/processed/scored.jsonl")
     bd.add_argument("--out-dir", default="data/corpus")
