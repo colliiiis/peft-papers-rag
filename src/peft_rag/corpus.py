@@ -34,7 +34,7 @@ _TERMS = {name: re.compile(rx, re.IGNORECASE) for name, rx in TERMS.items()}
 # Off-domain signals in the TITLE send a paper to manual review (they never drop it automatically).
 _OFF_DOMAIN = re.compile(
     r"\b(object detection|images?|vision|visual|speech|asr|whisper|robot\w*|imitation learning|aerial|"
-    r"remote sensing|video|segmentation|diffusion|audio)\b",
+    r"remote sensing|video|segmentation|diffusion|audio|3d|time[- ]series|forecasting|neural fields?)\b",
     re.IGNORECASE,
 )
 # "LoRa" the radio technology, not LoRA the fine-tuning method.
@@ -48,7 +48,7 @@ _TEXT = re.compile(
 )
 _NON_TEXT = re.compile(
     r"\b(images?|vision|visual|vit|speech|audio|asr|whisper|diffusion|robot\w*|video|segmentation|"
-    r"object detection|point clouds?|remote sensing|imaging)\b",
+    r"object detection|point clouds?|remote sensing|imaging|3d|time[- ]series|forecasting|neural fields?)\b",
     re.IGNORECASE,
 )
 # "hate speech" is text; "text-to-image" is not a language-model signal (but "image" still counts as non-text).
@@ -101,7 +101,7 @@ def classify(rec: dict, min_abstract_auto: int = MIN_ABSTRACT_AUTO) -> dict:
         tier, reason = "drop", "weak_signal"
     elif len(nontext_terms) >= 2 and not text_terms:
         tier, reason = "drop", "non_text_domain"
-    elif len(nontext_terms) > len(text_terms):
+    elif len(nontext_terms) >= 2 and len(nontext_terms) > len(text_terms):
         tier, reason = "B", "mixed_domain"
     elif t_terms and not flags:
         tier, reason = "A", "title_term"
@@ -156,7 +156,7 @@ def cmd_score(args) -> None:
     for i, s in enumerate(order[: args.show], 1):
         print(f"[{i:>2}] {s['id']} | {s['year']} | {s['license_class']} | "
               f"terms={','.join(dict.fromkeys(s['title_terms'] + s['abstract_terms']))} | flags={','.join(s['flags'])} | "
-              f"text={len(s['text_terms'])} nontext={len(s['nontext_terms'])}")
+              f"text={s['text_terms']} nontext={s['nontext_terms']}")
         print(f"     {s['title'][:120]}")
         print(f"     abstract: {' '.join(s['abstract'].split())[:240]}")
 
@@ -176,15 +176,21 @@ def cmd_build(args) -> None:
     order = review_order(scored)
     shown = order[: args.reviewed]
     keep = {x.strip() for x in args.keep.split(",") if x.strip()}
-    unknown = keep - {s["id"] for s in shown}
+    exclude = {x.strip() for x in args.exclude.split(",") if x.strip()}
+    unknown = (keep | exclude) - {s["id"] for s in scored}
     if unknown:
-        raise SystemExit(f"these ids are not in the first {args.reviewed} review items: {sorted(unknown)}")
+        raise SystemExit(f"unknown ids (not in {args.scored}): {sorted(unknown)}")
+    already = sorted(i for i in keep if any(s["id"] == i and s["tier"] in {"A", "A2"} for s in scored))
+    if already:
+        print(f"note: already included automatically, nothing to do for: {already}")
 
     chosen = []
     for s in scored:
+        if s["id"] in exclude:  # manual removal of an automatically kept paper
+            continue
         if s["tier"] in {"A", "A2"}:
             chosen.append((s, "auto"))
-        elif s["tier"] == "B" and s["id"] in keep:
+        elif s["id"] in keep:  # tier B, or a manual override of an automatic drop
             chosen.append((s, "manual_keep"))
     chosen.sort(key=lambda x: x[0]["id"])
     if len(chosen) > args.max:
@@ -202,6 +208,7 @@ def cmd_build(args) -> None:
     decisions = {
         "reviewed_ids": [s["id"] for s in shown],
         "kept_after_review": sorted(keep),
+        "excluded_manually": sorted(exclude),
         "rules": {"min_year": MIN_YEAR, "min_abstract_auto": MIN_ABSTRACT_AUTO, "terms": TERMS},
     }
     (out_dir / "review_decisions.json").write_text(json.dumps(decisions, indent=2), encoding="utf-8")
@@ -218,7 +225,7 @@ def main(argv: list[str] | None = None) -> None:
     sc = sub.add_parser("score", help="classify candidates and print the review list")
     sc.add_argument("--candidates", default="data/processed/candidates.jsonl")
     sc.add_argument("--out", default="data/processed/scored.jsonl")
-    sc.add_argument("--show", type=int, default=60, help="how many tier-B papers to print")
+    sc.add_argument("--show", type=int, default=80, help="how many tier-B papers to print")
     sc.set_defaults(func=cmd_score)
     au = sub.add_parser("audit", help="sample automatically kept papers to estimate the error rate")
     au.add_argument("--scored", default="data/processed/scored.jsonl")
@@ -229,7 +236,8 @@ def main(argv: list[str] | None = None) -> None:
     bd.add_argument("--scored", default="data/processed/scored.jsonl")
     bd.add_argument("--out-dir", default="data/corpus")
     bd.add_argument("--keep", default="", help="comma-separated ids of tier-B papers to keep")
-    bd.add_argument("--reviewed", type=int, default=60, help="how many tier-B papers were shown (must match score --show)")
+    bd.add_argument("--exclude", default="", help="comma-separated ids to remove even if kept automatically")
+    bd.add_argument("--reviewed", type=int, default=80, help="how many tier-B papers were shown by score --show")
     bd.add_argument("--max", type=int, default=300)
     bd.add_argument("--seed", type=int, default=42)
     bd.set_defaults(func=cmd_build)
