@@ -1,0 +1,449 @@
+id,year,license_class,tier,decision,title
+2110.08329,2021,cc-open,A,auto,Control Prefixes for Parameter-Efficient Text Generation
+2203.03878,2022,cc-open,B,manual_keep,HyperPELT: Unified Parameter-Efficient Language Model Tuning for Both Language and Vision-and-Language Tasks
+2205.12410,2022,cc-open,A,auto,AdaMix: Mixture-of-Adaptations for Parameter-efficient Model Tuning
+2210.14469,2022,arxiv-default,A,auto,Inducer-tuning: Connecting Prefix-tuning and Adapter-tuning
+2210.17451,2022,cc-open,A,auto,AdaMix: Mixture-of-Adaptations for Parameter-efficient Model Tuning
+2211.05584,2022,arxiv-default,A,auto,Exploring Robustness of Prefix Tuning in Noisy Data: A Case Study in Financial Sentiment Analysis
+2212.05901,2022,arxiv-default,A,auto,Parameter-Efficient Finetuning of Transformers for Source Code
+2212.10929,2022,arxiv-default,A,auto,SPT: Semi-Parametric Prompt Tuning for Multitask Prompted Learning
+2301.01821,2023,cc-open,A,auto,Parameter-Efficient Fine-Tuning Design Spaces
+2305.08285,2023,arxiv-default,A,auto,Parameter-Efficient Fine-Tuning with Layer Pruning on Free-Text Sequence-to-Sequence Modeling
+2305.15212,2023,cc-open,A,auto,Towards Adaptive Prefix Tuning for Parameter-Efficient Language Model Fine-tuning
+2306.04067,2023,cc-open,A,auto,An Empirical Analysis of Parameter-Efficient Methods for Debiasing Pre-Trained Language Models
+2306.07967,2023,cc-open,B,manual_keep,One-for-All: Generalized LoRA for Parameter-Efficient Fine-tuning
+2307.05162,2023,cc-open,A,auto,SuryaKiran at MEDIQA-Sum 2023: Leveraging LoRA for Clinical Dialogue Summarization
+2308.03303,2023,cc-open,A,auto,LoRA-FA: Efficient and Effective Low Rank Representation Fine-tuning
+2308.07282,2023,arxiv-default,A,auto,Comparison between parameter-efficient techniques and full fine-tuning: A case study on multilingual news article classification
+2308.12043,2023,arxiv-default,A,auto,IncreLoRA: Incremental Parameter Allocation Method for Parameter-Efficient Fine-tuning
+2309.05173,2023,arxiv-default,A,auto,DePT: Decomposed Prompt Tuning for Parameter-Efficient Fine-tuning
+2309.06526,2023,arxiv-default,A,auto,Exploring the Benefits of Differentially Private Pre-training and Parameter-Efficient Fine-tuning for Table Transformers
+2309.06759,2023,arxiv-default,A,auto,Scaled Prompt-Tuning for Few-Shot Natural Language Generation
+2310.00035,2023,cc-open,A,auto,LoRA ensembles for large language model fine-tuning
+2310.04742,2023,arxiv-default,A,auto,Parameter Efficient Multi-task Model Fusion with Partial Linearization
+2310.11670,2023,arxiv-default,A2,auto,Prototype-based HyperAdapter for Sample-Efficient Multi-task Tuning
+2310.17513,2023,arxiv-default,A,auto,The Expressive Power of Low-Rank Adaptation
+2310.18339,2023,arxiv-default,A,auto,When MOE Meets LLMs: Parameter Efficient Fine-tuning for Multi-task Medical Applications
+2310.19698,2023,cc-restricted,A,auto,When Do Prompting and Prefix-Tuning Work? A Theory of Capabilities and Limitations
+2311.03285,2023,arxiv-default,A,auto,S-LoRA: Serving Thousands of Concurrent LoRA Adapters
+2311.07820,2023,cc-open,A,auto,On the Analysis of Cross-Lingual Prompt Tuning for Decoder-based Multilingual Model
+2311.08572,2023,cc-open,A,auto,Low-Rank Adaptation for Multilingual Summarization: An Empirical Study
+2311.09773,2023,cc-open,A2,auto,To be or not to be? an exploration of continuously controllable prompt engineering
+2311.17601,2023,arxiv-default,A,auto,Continual Learning with Low Rank Adaptation
+2312.02515,2023,cc-open,A,auto,mLoRA: Fine-Tuning LoRA Adapters via Highly-Efficient Pipeline Parallelism in Multiple GPUs
+2312.03732,2023,arxiv-default,A,auto,A Rank Stabilization Scaling Factor for Fine-Tuning with LoRA
+2312.08900,2023,arxiv-default,A,auto,"Context-PEFT: Efficient Multi-Modal, Multi-Task Fine-Tuning"
+2401.04151,2024,arxiv-default,A,auto,Chain of LoRA: Efficient Fine-tuning of Language Models via Residual Learning
+2401.05605,2024,arxiv-default,A2,auto,Scaling Laws for Forgetting When Fine-Tuning Large Language Models
+2401.11316,2024,cc-open,A,auto,PRILoRA: Pruned and Rank-Increasing Low-Rank Adaptation
+2401.16137,2024,arxiv-default,A,auto,X-PEFT: eXtremely Parameter-Efficient Fine-Tuning for Extreme Multi-Profile Scenarios
+2402.01376,2024,cc-open,A2,auto,LoTR: Low Tensor Rank Weight Adaptation
+2402.01911,2024,cc-open,A,auto,From PEFT to DEFT: Parameter Efficient Finetuning for Reducing Activation Density in Transformers
+2402.02347,2024,cc-open,B,manual_keep,Riemannian Preconditioned LoRA for Fine-Tuning Foundation Models
+2402.04902,2024,cc-open,A,auto,L4Q: Parameter Efficient Quantization-Aware Fine-Tuning on Large Language Models
+2402.05445,2024,arxiv-default,A,auto,Accurate LoRA-Finetuning Quantization of LLMs via Information Retention
+2402.07721,2024,arxiv-default,A,auto,LoRA-drop: Efficient LoRA Parameter Pruning based on Output Evaluation
+2402.09353,2024,cc-restricted,A,auto,DoRA: Weight-Decomposed Low-Rank Adaptation
+2402.10462,2024,cc-restricted,A,auto,QDyLoRA: Quantized Dynamic Low-Rank Adaptation for Efficient Large Language Model Tuning
+2402.11505,2024,arxiv-default,B,manual_keep,Federated Fine-tuning of Large Language Models under Heterogeneous Tasks and Client Resources
+2402.11709,2024,cc-open,A2,auto,GNNavi: Navigating the Information Flow in Large Language Models by Graph Neural Network
+2402.11867,2024,arxiv-default,A,auto,LoRA Training in the NTK Regime has No Spurious Local Minima
+2402.11896,2024,arxiv-default,A,auto,SIBO: A Simple Booster for Parameter-Efficient Fine-Tuning
+2402.12851,2024,arxiv-default,A,auto,MoELoRA: Contrastive Learning Guided Mixture of Experts on Parameter-Efficient Fine-Tuning for Large Language Models
+2402.14753,2024,cc-restricted,B,manual_keep,Prompting a Pretrained Transformer Can Be a Universal Approximator
+2402.15414,2024,arxiv-default,A,auto,Does Combining Parameter-efficient Modules Improve Few-shot Transfer Accuracy?
+2402.15415,2024,cc-open,A,auto,Understanding Catastrophic Forgetting In LoRA via Mean-Field Attention Dynamics
+2402.16141,2024,arxiv-default,A,auto,PeriodicLoRA: Breaking the Low-Rank Bottleneck in LoRA Optimization
+2402.16842,2024,cc-open,A,auto,Asymmetry in Low-Rank Adapters of Foundation Models
+2402.17263,2024,arxiv-default,A,auto,MELoRA: Mini-Ensemble Low-Rank Adapters for Parameter-Efficient Fine-Tuning
+2402.18039,2024,arxiv-default,A,auto,ResLoRA: Identity Residual Mapping in Low-Rank Adaption
+2403.02271,2024,cc-open,B,manual_keep,RIFF: Learning to Rephrase Inputs for Few-shot Fine-tuning of Language Models
+2403.12313,2024,cc-open,A,auto,Improving LoRA in Privacy-preserving Federated Learning
+2403.14946,2024,arxiv-default,A2,auto,A Single Linear Layer Yields Task-Adapted Low-Rank Matrices
+2403.16187,2024,cc-restricted,A,auto,ALoRA: Allocating Low-Rank Adaptation for Fine-tuning Large Language Models
+2403.17919,2024,cc-open,A2,auto,LISA: Layerwise Importance Sampling for Memory-Efficient Large Language Model Fine-Tuning
+2404.02948,2024,cc-open,A2,auto,PiSSA: Principal Singular Values and Singular Vectors Adaptation of Large Language Models
+2404.09610,2024,arxiv-default,A,auto,LoRA Dropout as a Sparsity Regularizer for Overfitting Control
+2404.10934,2024,cc-open,A,auto,Shears: Unstructured Sparsity with Neural Low-rank Adapter Search
+2404.19245,2024,arxiv-default,A,auto,HydraLoRA: An Asymmetric LoRA Architecture for Efficient Fine-Tuning
+2405.00602,2024,cc-open,A2,auto,Investigating Automatic Scoring and Feedback using Large Language Models
+2405.00657,2024,cc-open,A,auto,RST-LoRA: A Discourse-Aware Low-Rank Adaptation for Long Document Abstractive Summarization
+2405.00732,2024,cc-open,A,auto,"LoRA Land: 310 Fine-tuned LLMs that Rival GPT-4, A Technical Report"
+2405.02596,2024,arxiv-default,A,auto,Random Masking Finds Winning Tickets for Parameter Efficient Fine-tuning
+2405.12130,2024,arxiv-default,A,auto,MoRA: High-Rank Updating for Parameter-Efficient Fine-Tuning
+2405.13053,2024,arxiv-default,A,auto,MeteoRA: Multiple-tasks Embedded LoRA for Large Language Models
+2405.13383,2024,arxiv-default,A,auto,Gradient Projection For Continual Parameter-Efficient Tuning
+2405.15179,2024,cc-open,A,auto,VB-LoRA: Extreme Parameter Efficient Fine-Tuning with Vector Banks
+2405.15282,2024,arxiv-default,A,auto,Prompt Tuning Strikes Back: Customizing Foundation Models with Low-Rank Prompt Adaptation
+2405.15525,2024,cc-open,A2,auto,Sparse Matrix in Large Language Model Fine-tuning
+2405.16833,2024,arxiv-default,A,auto,Safe LoRA: the Silver Lining of Reducing Safety Risks when Fine-tuning Large Language Models
+2405.17258,2024,cc-open,A,auto,$\textit{Trans-LoRA}$: towards data-free Transferable Parameter Efficient Finetuning
+2405.17357,2024,arxiv-default,A,auto,DoRA: Enhancing Parameter-Efficient Fine-Tuning with Dynamic Rank Distribution
+2405.17604,2024,cc-open,A,auto,LoRA-XS: Low-Rank Adaptation with Extremely Small Number of Parameters
+2405.18203,2024,cc-open,A,auto,IAPT: Instruction-Aware Prompt Tuning for Large Language Models
+2406.03216,2024,cc-restricted,A,auto,Choice of PEFT Technique in Continual Learning: Prompt Tuning is Not All You Need
+2406.09117,2024,arxiv-default,A,auto,PC-LoRA: Low-Rank Adaptation for Progressive Model Compression with Knowledge Distillation
+2406.14956,2024,cc-open,A,auto,Unlocking the Global Synergies in Low-Rank Adapters
+2406.17740,2024,cc-open,A,auto,Structured Unrestricted-Rank Matrices for Parameter Efficient Fine-tuning
+2407.01953,2024,arxiv-default,A2,auto,CatMemo at the FinLLM Challenge Task: Fine-Tuning Large Language Models using Data Fusion in Financial Applications
+2407.04528,2024,cc-open,A,auto,GPT vs RETRO: Exploring the Intersection of Retrieval and Parameter-Efficient Fine-Tuning
+2407.05000,2024,cc-restricted,A,auto,LoRA-GA: Low-Rank Adaptation with Gradient Approximation
+2407.05413,2024,cc-open,A,auto,SBoRA: Low-Rank Adaptation with Regional Weight Updates
+2407.07802,2024,cc-open,A2,auto,ROSA: Random Subspace Adaptation for Efficient Fine-Tuning
+2407.08044,2024,cc-restricted,A2,auto,RoLoRA: Fine-tuning Rotated Outlier-free LLMs for Effective Weight-Activation Quantization
+2407.11046,2024,cc-open,A,auto,A Survey on LoRA of Large Language Models
+2407.12281,2024,cc-restricted,A2,auto,Turning Generative Models Degenerate: The Power of Data Poisoning Attacks
+2407.18242,2024,arxiv-default,A,auto,LoRA-Pro: Are Low-Rank Adapters Properly Optimized?
+2408.01008,2024,arxiv-default,A,auto,Tensor Train Low-rank Approximation (TT-LoRA): Democratizing AI with Accelerated LLMs
+2408.01505,2024,cc-open,A,auto,MoDE: Effective Multi-task Parameter Efficient Fine-Tuning with a Mixture of Dyadic Experts
+2408.03290,2024,arxiv-default,A,auto,SARA: Singular-Value Based Adaptive Low-Rank Adaption
+2408.04556,2024,arxiv-default,A,auto,BA-LoRA: Bias-Alleviating Low-Rank Adaptation to Mitigate Catastrophic Inheritance in Large Language Models
+2408.10280,2024,cc-open,A,auto,NoRA: Nested Low-Rank Adaptation for Efficient Fine-Tuning Large Models
+2408.17383,2024,cc-open,A2,auto,MoRe Fine-Tuning with 10x Fewer Parameters
+2409.00055,2024,cc-open,A2,auto,SORSA: Singular Values and Orthonormal Regularized Singular Vectors Adaptation of Large Language Models
+2409.01035,2024,arxiv-default,A,auto,"Task-Specific Directions: Definition, Exploration, and Utilization in Parameter Efficient Fine-Tuning"
+2409.02346,2024,cc-open,A,auto,Robust Federated Finetuning of Foundation Models via Alternating Minimization of LoRA
+2409.05926,2024,arxiv-default,B,manual_keep,SVFit: Parameter-Efficient Fine-Tuning of Large Pre-Trained Models Using Singular Values
+2409.06706,2024,cc-open,B,manual_keep,SAN: Hypothesizing Long-Term Synaptic Development and Neural Engram Mechanism in Scalable Model's Parameter-Efficient Fine-Tuning
+2409.15371,2024,arxiv-default,A,auto,MiSS: Revisiting the Trade-off in LoRA with an Efficient Shard-Sharing Structure
+2409.17137,2024,arxiv-default,A,auto,PACE: Marrying generalization in PArameter-efficient fine-tuning with Consistency rEgularization
+2410.01497,2024,cc-open,A,auto,"DLP-LoRA: Efficient Task-Specific LoRA Fusion with a Dynamic, Lightweight Plugin for Large Language Models"
+2410.01841,2024,cc-restricted,A2,auto,A GEN AI Framework for Medical Note Generation
+2410.01870,2024,arxiv-default,A,auto,PEANuT: Parameter-Efficient Adaptation with Weight-aware Neural Tweakers
+2410.02200,2024,arxiv-default,A,auto,Revisiting Prefix-tuning: Statistical Benefits of Reparameterization among Prompts
+2410.04060,2024,cc-open,A2,auto,LoRTA: Low Rank Tensor Adaptation of Large Language Models
+2410.07739,2024,cc-open,A,auto,SLIM: Let LLM Learn More and Forget Less with Soft LoRA and Identity Mixture
+2410.08305,2024,arxiv-default,A,auto,Randomized Asymmetric Chain of LoRA: The First Meaningful Theoretical Framework for Low-Rank Adaptation
+2410.09016,2024,arxiv-default,A,auto,Parameter-Efficient Fine-Tuning of State Space Models
+2410.09437,2024,arxiv-default,A,auto,MTL-LoRA: Low-Rank Adaptation for Multi-Task Learning
+2410.10054,2024,arxiv-default,A,auto,AlphaLoRA: Assigning LoRA Experts Based on Layer Training Quality
+2410.12847,2024,cc-restricted,A,auto,ACCEPT: Adaptive Codebook for Composite and Efficient Prompt Tuning
+2410.13025,2024,arxiv-default,A,auto,LoRA Soups: Merging LoRAs for Practical Skill Composition Tasks
+2410.14713,2024,cc-open,A,auto,QuAILoRA: Quantization-Aware Initialization for LoRA
+2410.15524,2024,cc-open,A2,auto,MIRA: A Method of Federated MultI-Task Learning for LaRge LAnguage Models
+2410.18035,2024,cc-open,A,auto,MiLoRA: Efficient Mixture of Low-Rank Adaptation for Large Language Models Fine-tuning
+2410.18720,2024,cc-open,A,auto,GeoLoRA: Geometric integration for parameter efficient fine-tuning
+2410.19694,2024,cc-restricted,A2,auto,Less is More: Extreme Gradient Boost Rank-1 Adaption for Efficient Finetuning of LLMs
+2410.20777,2024,cc-open,A,auto,KD-LoRA: A Hybrid Approach to Efficient Fine-Tuning with LoRA and Knowledge Distillation
+2410.22782,2024,arxiv-default,A,auto,MALoRA: Mixture of Asymmetric Low-Rank Adaptation for Enhanced Multi-Task Learning
+2410.23111,2024,cc-restricted,A,auto,Exploring Gradient Subspaces: Addressing and Overcoming LoRA's Limitations in Federated Fine-Tuning of Large Language Models
+2411.00029,2024,cc-open,B,manual_keep,Preserving Pre-trained Representation Space: On Effectiveness of Prefix-tuning for Large Multi-modal Models
+2411.02462,2024,arxiv-default,A,auto,Parameter-Efficient Fine-Tuning of Large Language Models for Unit Test Generation: An Empirical Study
+2411.08610,2024,cc-open,A,auto,Dynamic Subset Tuning: Expanding the Operational Range of Parameter-Efficient Training for Large Language Models
+2411.14961,2024,cc-open,A,auto,LoRA-FAIR: Federated LoRA Fine-Tuning with Aggregation and Initialization Refinement
+2411.14975,2024,cc-open,A2,auto,Exploring Foundation Models Fine-Tuning for Cytology Classification
+2411.15804,2024,cc-open,A,auto,LoRA-Mini : Adaptation Matrices Decomposition and Selective Training
+2411.18571,2024,arxiv-default,A,auto,Challenges in Adapting Multilingual LLMs to Low-Resource Languages using LoRA PEFT Tuning
+2412.03587,2024,arxiv-default,A,auto,Not All Adapters Matter: Selective Adapter Freezing for Memory-Efficient Fine-Tuning of Language Models
+2412.06071,2024,arxiv-default,A2,auto,KaSA: Knowledge-Aware Singular-Value Adaptation of Large Language Models
+2412.06441,2024,arxiv-default,A,auto,BoRA: Bi-dimensional Weight-Decomposed Low-Rank Adaptation
+2412.07021,2024,cc-restricted,B,manual_keep,Sequential Compression Layers for Efficient Federated Learning in Foundational Models
+2412.10135,2024,arxiv-default,A,auto,ASLoRA: Adaptive Sharing Low-Rank Adaptation Across Layers
+2412.12674,2024,cc-open,A,auto,Train More Parameters But Mind Their Placement: Insights into Language Adaptation with PEFT
+2412.13467,2024,cc-open,A2,auto,Transducer Tuning: Efficient Model Adaptation for Software Tasks Using Code Property Graphs
+2412.16669,2024,cc-open,A,auto,Label Privacy in Split Learning for Large Models with Parameter-Efficient Training
+2412.20004,2024,arxiv-default,A,auto,Adaptive Parameter-Efficient Federated Fine-Tuning on Heterogeneous Devices
+2501.01765,2025,cc-open,A,auto,SaLoRA: Safety-Alignment Preserved Low-Rank Adaptation
+2501.03291,2025,arxiv-default,A,auto,ADePT: Adaptive Decomposed Prompt Tuning for Parameter-Efficient Fine-tuning
+2501.06025,2025,cc-open,A,auto,"How to Tune a Multilingual Encoder Model for Germanic Languages: A Study of PEFT, Full Fine-Tuning, and Language Adapters"
+2501.07853,2025,arxiv-default,A2,auto,Optimizing Language Models for Grammatical Acceptability: A Comparative Study of Fine-Tuning Techniques
+2501.12067,2025,cc-open,A,auto,EDoRA: Efficient Weight-Decomposed Low-Rank Adaptation via Singular Value Decomposition
+2501.15361,2025,cc-open,A2,auto,Decentralized Low-Rank Fine-Tuning of Large Language Models
+2501.15478,2025,arxiv-default,A2,auto,LoRAGuard: An Effective Black-box Watermarking Approach for LoRAs
+2501.19050,2025,cc-open,A,auto,Norm-Bounded Low-Rank Adaptation
+2502.01033,2025,cc-open,A,auto,PARA: Parameter-Efficient Fine-tuning with Prompt Aware Representation Adjustment
+2502.01755,2025,cc-open,A,auto,Robust Federated Finetuning of LLMs via Alternating Optimization of LoRA
+2502.02909,2025,cc-open,B,manual_keep,SPARC: Subspace-Aware Prompt Adaptation for Robust Continual Learning in LLMs
+2502.03884,2025,cc-restricted,A,auto,Rank Also Matters: Hierarchical Configuration for Mixture of Adapter Experts in LLM Fine-Tuning
+2502.04387,2025,arxiv-default,A,auto,FedP$^2$EFT: Federated Learning to Personalize PEFT for Multilingual LLMs
+2502.04501,2025,cc-open,A,auto,Ultra-Low-Dimensional Prompt Tuning via Random Projection
+2502.04958,2025,arxiv-default,A,auto,SSMLoRA: Enhancing Low-Rank Adaptation with State Space Model
+2502.08141,2025,arxiv-default,A,auto,LowRA: Accurate and Efficient LoRA Fine-Tuning of LLMs under 2 Bits
+2502.10497,2025,cc-open,A,auto,"Hallucinations and Truth: A Comprehensive Accuracy Evaluation of RAG, LoRA and DoRA"
+2502.12122,2025,cc-open,A,auto,"Minimal Ranks, Maximum Confidence: Parameter-efficient Uncertainty Quantification for LoRA"
+2502.13604,2025,arxiv-default,A,auto,BeamLoRA: Beam-Constraint Low-Rank Adaptation
+2502.14482,2025,arxiv-default,A,auto,NLoRA: Nyström-Initiated Low-Rank Adaptation for Large Language Models
+2502.14538,2025,arxiv-default,A,auto,LoRA-MGPO: Mitigating Double Descent in Low-Rank Adaptation via Momentum-Guided Perturbation Optimization
+2502.15975,2025,arxiv-default,A2,auto,Sparsity May Be All You Need: Sparse Random Parameter Adaptation
+2502.16894,2025,cc-open,A,auto,Make LoRA Great Again: Boosting LoRA with Adaptive Singular Values and Mixture-of-Experts Optimization Alignment
+2503.00572,2025,arxiv-default,A,auto,LoR2C : Low-Rank Residual Connection Adaptation for Parameter-Efficient Fine-Tuning
+2503.01303,2025,cc-open,A2,auto,PROPER: A Progressive Learning Framework for Personalized Large Language Models with Group-Level Adaptation
+2503.01419,2025,cc-open,A,auto,Parameter-Efficient Fine-Tuning of Large Language Models via Deconvolution in Subspace
+2503.02659,2025,arxiv-default,A,auto,Put the Space of LoRA Initialization to the Extreme to Preserve Pre-trained Knowledge
+2503.03499,2025,arxiv-default,A,auto,State-offset Tuning: State-based Parameter-Efficient Fine-Tuning for State Space Models
+2503.04396,2025,arxiv-default,A,auto,TableLoRA: Low-rank Adaptation on Table Structure Understanding for Large Language Models
+2503.05431,2025,cc-open,A,auto,Quantum-PEFT: Ultra parameter-efficient fine-tuning
+2503.12576,2025,arxiv-default,A,auto,RaSA: Rank-Sharing Low-Rank Adaptation
+2503.12790,2025,cc-open,A2,auto,Quantum-Enhanced LLM Efficient Fine Tuning
+2503.12988,2025,arxiv-default,A,auto,ROMA: a Read-Only-Memory-based Accelerator for QLoRA-based On-Device LLM
+2503.18985,2025,arxiv-default,A,auto,LoRA Subtraction for Drift-Resistant Space in Exemplar-Free Continual Learning
+2503.21838,2025,arxiv-default,A,auto,MSPLoRA: A Multi-Scale Pyramid Low-Rank Adaptation for Efficient Model Fine-Tuning
+2504.00460,2025,arxiv-default,A2,auto,MetaLoRA: Tensor-Enhanced Adaptive Low-Rank Fine-tuning
+2504.00661,2025,cc-open,A,auto,DynMoLE: Boosting Mixture of LoRA Experts Fine-Tuning with a Hybrid Routing Mechanism
+2504.05343,2025,arxiv-default,A2,auto,AROMA: Autonomous Rank-one Matrix Adaptation
+2504.07448,2025,cc-open,A,auto,LoRI: Reducing Cross-Task Interference in Multi-Task Low-Rank Adaptation
+2504.14667,2025,arxiv-default,A2,auto,Efficient Split Federated Learning for Large Language Models over Communication Networks
+2504.21190,2025,arxiv-default,A,auto,TT-LoRA MoE: Unifying Parameter-Efficient Fine-Tuning and Sparse Mixture-of-Experts
+2505.00009,2025,arxiv-default,A2,auto,Efficient Knowledge Transfer in Multi-Task Learning through Task-Adaptive Low-Rank Representation
+2505.09519,2025,arxiv-default,A,auto,PT-MoE: An Efficient Finetuning Framework for Integrating Mixture-of-Experts into Prompt Tuning
+2505.11998,2025,cc-open,A,auto,Parameter Efficient Continual Learning with Dynamic Low-Rank Adaptation
+2505.14367,2025,cc-open,A,auto,Dual Decomposition of Weights and Singular Value Low Rank Adaptation
+2505.15424,2025,cc-open,A,auto,Gated Integration of Low-Rank Adaptation for Continual Learning of Large Language Models
+2505.15471,2025,arxiv-default,A,auto,CoLA: Collaborative Low-Rank Adaptation
+2505.17773,2025,cc-open,A,auto,C-LoRA: Contextual Low-Rank Adaptation for Uncertainty Estimation in Large Language Models
+2505.18738,2025,arxiv-default,A,auto,AuroRA: Breaking Low-Rank Bottleneck of LoRA with Nonlinear Mapping
+2505.18777,2025,cc-open,A2,auto,HD-PiSSA: High-Rank Distributed Orthogonal Adaptation
+2505.20154,2025,cc-open,A,auto,UORA: Uniform Orthogonal Reinitialization Adaptation in Parameter-Efficient Fine-Tuning of Large Models
+2505.20211,2025,arxiv-default,A,auto,PiCa: Parameter-Efficient Fine-Tuning with Column Space Projection
+2505.20355,2025,cc-open,A,auto,GraLoRA: Granular Low-Rank Adaptation for Parameter-Efficient Fine-Tuning
+2505.21289,2025,cc-open,A,auto,LoFT: Low-Rank Adaptation That Behaves Like Full Fine-Tuning
+2505.21930,2025,cc-open,A2,auto,Efficient Ensemble for Fine-tuning Language Models on Multiple Datasets
+2505.22694,2025,cc-open,A2,auto,MoRE: A Mixture of Low-Rank Experts for Adaptive Multi-Task Learning
+2505.23194,2025,arxiv-default,A,auto,Beyond Zero Initialization: Investigating the Impact of Non-Zero Initialization on LoRA Fine-Tuning Dynamics
+2505.23724,2025,arxiv-default,A,auto,SC-LoRA: Balancing Efficient Fine-tuning and Knowledge Preservation via Subspace-Constrained LoRA
+2505.23868,2025,arxiv-default,A,auto,Noise-Robustness Through Noise: A Framework combining Asymmetric LoRA with Poisoning MoE
+2506.00236,2025,cc-restricted,A,auto,Localized LoRA: A Structured Low-Rank Approximation for Efficient Fine-Tuning
+2506.00495,2025,arxiv-default,A2,auto,FLoE: Fisher-Based Layer Selection for Efficient Sparse Adaptation of Low-Rank Experts
+2506.00799,2025,cc-open,A,auto,Uni-LoRA: One Vector is All You Need
+2506.02724,2025,arxiv-default,A,auto,WeightLoRA: Keep Only Necessary Adapters
+2506.03230,2025,cc-open,A2,auto,DiaBlo: Diagonal Blocks Are Sufficient For Finetuning
+2506.05713,2025,arxiv-default,A,auto,"Come Together, But Not Right Now: A Progressive Strategy to Boost Low-Rank Adaptation"
+2506.05928,2025,cc-restricted,A,auto,MoA: Heterogeneous Mixture of Adapters for Parameter-Efficient Fine-Tuning of Large Language Models
+2506.06505,2025,arxiv-default,A2,auto,InstantFT: An FPGA-Based Runtime Subsecond Fine-tuning of CNN Models
+2506.10885,2025,arxiv-default,A2,auto,Slimming Down LLMs Without Losing Their Minds
+2506.13674,2025,cc-open,A,auto,PrefixMemory-Tuning: Modernizing Prefix-Tuning by Decoupling the Prefix from Attention
+2506.14530,2025,arxiv-default,A,auto,Sharp Generalization Bounds for Foundation Models with Asymmetric Randomized Low-Rank Adapters
+2506.14646,2025,arxiv-default,A,auto,GuiLoMo: Allocating Expert Number and Rank for LoRA-MoE via Bilevel Optimization with GuidedSelection Vectors
+2506.16406,2025,cc-open,A2,auto,Drag-and-Drop LLMs: Zero-Shot Prompt-to-Weights
+2506.16456,2025,cc-open,A,auto,Joint Tensor-Train Parameterization for Efficient and Expressive Low-Rank Adaptation
+2506.16500,2025,arxiv-default,A2,auto,SparseLoRA: Accelerating LLM Fine-Tuning with Contextual Sparsity
+2507.02302,2025,arxiv-default,A2,auto,DoMIX: An Efficient Framework for Exploiting Domain Knowledge in Fine-Tuning
+2507.04487,2025,cc-open,A2,auto,LoSiA: Efficient High-Rank Fine-Tuning via Subnet Localization and Optimization
+2507.05566,2025,cc-restricted,B,manual_keep,SingLoRA: Low Rank Adaptation Using a Single Matrix
+2507.08044,2025,cc-open,A,auto,ConsNoTrainLoRA: Data-driven Weight Initialization of Low-rank Adapters using Constraints
+2507.10586,2025,cc-open,A,auto,AutoRAG-LoRA: Hallucination-Triggered Knowledge Retuning via Lightweight Adapters
+2507.10996,2025,cc-open,A2,auto,Mario at EXIST 2025: A Simple Gateway to Effective Multilingual Sexism Detection
+2507.13743,2025,arxiv-default,A,auto,PRIDE -- Parameter-Efficient Reduction of Identity Discrimination for Equality in LLMs
+2507.14353,2025,cc-open,A,auto,Solo Connection: A Parameter Efficient Fine-Tuning Technique for Transformers
+2507.18076,2025,cc-open,A,auto,Hybrid and Unitary PEFT for Resource-Efficient Large Language Models
+2507.19534,2025,cc-open,A,auto,FedDPG: An Adaptive Yet Efficient Prompt-tuning Approach in Federated Learning Settings
+2507.19909,2025,cc-open,A2,auto,The Impact of Fine-tuning Large Language Models on Automated Program Repair
+2507.23588,2025,arxiv-default,A,auto,DiffLoRA: Differential Low-Rank Adapters for Large Language Models
+2508.00230,2025,arxiv-default,A,auto,Towards Higher Effective Rank in Parameter-efficient Fine-tuning using Khatri--Rao Product
+2508.01961,2025,cc-restricted,A,auto,"Kron-LoRA: Hybrid Kronecker-LoRA Adapters for Scalable, Sustainable Fine-tuning"
+2508.02711,2025,arxiv-default,A,auto,A Bayesian Hybrid Parameter-Efficient Fine-Tuning Method for Large Language Models
+2508.03820,2025,cc-open,A,auto,Bernoulli-LoRA: A Theoretical Framework for Randomized Low-Rank Adaptation
+2508.05078,2025,arxiv-default,A,auto,From Isolation to Alignment: Unified LoRA for Efficient Multi-Task Learning
+2508.05232,2025,arxiv-default,A,auto,Cross-LoRA: A Data-Free LoRA Transfer Framework across Heterogeneous LLMs
+2508.08730,2025,arxiv-default,A2,auto,Magical: Medical Lay Language Generation via Semantic Invariance and Layperson-tailored Adaptation
+2508.11985,2025,cc-open,A,auto,Efficient Modular Learning through Naive LoRA Summation: Leveraging Orthogonality in High-Dimensional Models
+2508.15068,2025,arxiv-default,A2,auto,S3LoRA: Safe Spectral Sharpness-Guided Pruning in Adaptation of Agent Planner
+2508.17184,2025,cc-open,A2,auto,Towards Alignment-Centric Paradigm: A Survey of Instruction Tuning in Large Language Models
+2508.17337,2025,arxiv-default,A,auto,DropLoRA: Sparse Low-Rank Adaptation for Parameter-Efficient Fine-Tuning
+2508.17901,2025,cc-restricted,A,auto,Riemannian Optimization for LoRA on the Stiefel Manifold
+2508.18663,2025,arxiv-default,A2,auto,FFT-MoE: Efficient Federated Fine-Tuning for Foundation Models via Large-scale Sparse MoE under Heterogeneous Edge
+2508.19564,2025,cc-open,A,auto,Bi-LoRA: Efficient Sharpness-Aware Minimization for Fine-Tuning Large-Scale Models
+2508.21393,2025,arxiv-default,A2,auto,VeriLoRA: Fine-Tuning Large Language Models with Verifiable Security via Zero-Knowledge Proofs
+2508.21810,2025,cc-open,A,auto,QR-LoRA: QR-Based Low-Rank Adaptation for Efficient Fine-Tuning of Large Language Models
+2509.04398,2025,arxiv-default,A2,auto,IPA: An Information-Reconstructive Input Projection Framework for Efficient Foundation Model Adaptation
+2509.09119,2025,arxiv-default,A,auto,Sensitivity-LoRA: Low-Load Sensitivity-Based Fine-Tuning for Large Language Models
+2509.12229,2025,cc-open,A,auto,Profiling LoRA/QLoRA Fine-Tuning Efficiency on Consumer GPUs: An RTX 4060 Case Study
+2509.12649,2025,cc-open,A,auto,A Systematic Evaluation of Parameter-Efficient Fine-Tuning Methods for the Security of Code LLMs
+2509.13775,2025,cc-open,A,auto,Exploring Data and Parameter Efficient Strategies for Arabic Dialect Identifications
+2509.14900,2025,cc-open,A2,auto,FURINA: Free from Unmergeable Router via LINear Aggregation of mixed experts
+2509.15087,2025,arxiv-default,A,auto,Adaptive LoRA Experts Allocation and Selection for Federated Fine-Tuning
+2509.16244,2025,cc-open,A2,auto,How Can Quantum Deep Learning Improve Large Language Models?
+2509.17688,2025,arxiv-default,A,auto,TASO: Task-Aligned Sparse Optimization for Parameter-Efficient Model Adaptation
+2509.18093,2025,cc-open,A,auto,SEQR: Secure and Efficient QR-based LoRA Routing
+2509.18137,2025,arxiv-default,A,auto,LoRALib: A Standardized Benchmark for Evaluating LoRA-MoE Methods
+2509.18629,2025,arxiv-default,A2,auto,HyperAdapt: Simple High-Rank Adaptation
+2509.20792,2025,cc-open,A,auto,DAC-LoRA: Dynamic Adversarial Curriculum for Efficient and Robust Few-Shot Adaptation
+2509.21870,2025,cc-open,A,auto,Enhancing Low-Rank Adaptation with Structured Nonlinear Transformations
+2510.00192,2025,cc-open,A,auto,"Train Large, Deploy Compact: Structured Compression for Compact Low-Rank Adaptation"
+2510.00206,2025,cc-open,A,auto,LoRAFusion: Efficient LoRA Fine-Tuning for LLMs
+2510.02630,2025,arxiv-default,A,auto,HyperAdaLoRA: Accelerating LoRA Rank Allocation During Training via Hypernetworks without Sacrificing Performance
+2510.03731,2025,arxiv-default,A,auto,Optimizing Fine-Tuning through Advanced Initialization Strategies for Low-Rank Adaptation
+2510.04295,2025,arxiv-default,A,auto,Hypernetwork-Driven Low-Rank Adaptation Across Attention Heads
+2510.04331,2025,arxiv-default,A,auto,DoRAN: Stabilizing Weight-Decomposed Low-Rank Adaptation via Noise Injection and Auxiliary Networks
+2510.04655,2025,cc-open,A,auto,FT-MDT: Extracting Decision Trees from Medical Texts via a Novel Low-rank Adaptation Method
+2510.04682,2025,cc-open,A,auto,TiTok: Transfer Token-level Knowledge via Contrastive Excess to Transplant LoRA
+2510.06005,2025,cc-open,A,auto,MASA: Rethinking the Representational Bottleneck in LoRA with Multi-A Shared Adaptation
+2510.08396,2025,cc-restricted,A2,auto,FlyLoRA: Boosting Task Decoupling and Parameter Efficiency via Implicit Rank-Wise Mixture-of-Experts
+2510.10208,2025,cc-open,A,auto,"Weed Out, Then Harvest: Dual Low-Rank Adaptation is an Effective Noisy Label Detector for Noise-Robust Learning"
+2510.11598,2025,arxiv-default,A,auto,MeTA-LoRA: Data-Efficient Multi-Task Fine-Tuning for Large Language Models
+2510.12178,2025,cc-open,A,auto,Evolution of meta's llama models and parameter-efficient fine-tuning of large language models: a survey
+2510.13003,2025,cc-open,A,auto,OPLoRA: Orthogonal Projection LoRA Prevents Catastrophic Forgetting during Parameter-Efficient Fine-Tuning
+2510.15962,2025,cc-open,A,auto,CTR-LoRA: Curvature-Aware and Trust-Region Guided Low-Rank Adaptation for Large Language Models
+2510.16077,2025,cc-restricted,A,auto,Continual Knowledge Consolidation LORA for Domain Incremental Learning
+2510.16985,2025,arxiv-default,A,auto,Parameter-Efficient Fine-Tuning for Low-Resource Languages: A Comparative Study of LLMs for Bengali Hate Speech Detection
+2510.22531,2025,cc-open,A,auto,Text to Trust: Evaluating Fine-Tuning and LoRA Trade-offs in Language Models for Unfair Terms of Service Detection
+2510.23123,2025,arxiv-default,A,auto,Beyond Higher Rank: Token-wise Input-Output Projections for Efficient Low-Rank Adaptation
+2510.24619,2025,cc-open,A2,auto,Zero-Shot Cross-Lingual Transfer using Prefix-Based Adaptation
+2510.25303,2025,arxiv-default,A,auto,Teaching Sarcasm: Few-Shot Multimodal Sarcasm Detection via Distillation to a Parameter-Efficient Student
+2510.26690,2025,cc-restricted,A,auto,LoRAQuant: Mixed-Precision Quantization of LoRA to Ultra-Low Bits
+2511.00050,2025,cc-open,A,auto,FLoRA: Fused forward-backward adapters for parameter efficient fine-tuning and reducing inference-time latencies of LLMs
+2511.00101,2025,arxiv-default,A,auto,Loquetier: A Virtualized Multi-LoRA Framework for Unified LLM Fine-tuning and Serving
+2511.00382,2025,arxiv-default,A,auto,Efficiency vs. Alignment: Investigating Safety and Fairness Risks in Parameter-Efficient Fine-Tuning of LLMs
+2511.01794,2025,cc-open,A,auto,Random Initialization of Gated Sparse Adapters
+2511.14406,2025,cc-restricted,A2,auto,Watch Out for the Lifespan: Evaluating Backdoor Attacks Against Federated Model Adaptation
+2511.22880,2025,cc-open,A,auto,Serving Heterogeneous LoRA Adapters in Distributed LLM Inference Systems
+2512.00878,2025,cc-open,A,auto,Less is More: Resource-Efficient Low-Rank Adaptation
+2512.03402,2025,cc-open,A,auto,Dual LoRA: Enhancing LoRA with Magnitude and Direction Updates
+2512.14237,2025,arxiv-default,A2,auto,"Ladder Up, Memory Down: Low-Cost Fine-Tuning With Side Nets"
+2512.15634,2025,cc-restricted,A,auto,How Much is Too Much? Exploring LoRA Rank Trade-offs for Retaining Knowledge and Domain Robustness
+2512.17720,2025,cc-open,A,auto,Mitigating Forgetting in Low Rank Adaptation
+2512.17983,2025,cc-open,A,auto,Parameter-Efficient Fine-Tuning for HAR: Integrating LoRA and QLoRA into Transformer Models
+2512.22337,2025,cc-open,B,manual_keep,The Effectiveness of Approximate Regularized Replay for Efficient Supervised Fine-Tuning of Large Language Models
+2512.22455,2025,cc-open,A,auto,AFA-LoRA: Enabling Non-Linear Adaptations in LoRA with Activation Function Annealing
+2512.22495,2025,arxiv-default,A,auto,The Quest for Winning Tickets in Low-Rank Adapters
+2512.23165,2025,cc-open,A,auto,Evaluating Parameter Efficient Methods for RLVR
+2512.23260,2025,cc-open,A2,auto,Interpretable Safety Alignment via SAE-Constructed Low-Rank Subspace Adaptation
+2601.00231,2026,cc-restricted,A,auto,"GRIT -- Geometry-Aware PEFT with K-FACPreconditioning, Fisher-Guided Reprojection, andDynamic Rank Adaptation"
+2601.04823,2026,cc-open,A,auto,DR-LoRA: Dynamic Rank LoRA for Fine-Tuning Mixture-of-Experts Models
+2601.06305,2026,cc-open,A,auto,Why LoRA Fails to Forget: Regularized Low-Rank Adaptation Against Backdoors in Language Models
+2601.06702,2026,cc-open,A,auto,GRASP LoRA: GRPO Guided Adapter Sparsity Policy for Cross Lingual Transfer
+2601.07507,2026,arxiv-default,A,auto,High-Rank Structured Modulation for Parameter-Efficient Fine-Tuning
+2601.09185,2026,arxiv-default,A,auto,OrthoGeoLoRA: Geometric Parameter-Efficient Fine-Tuning for Structured Social Science Concept Retrieval on theWeb
+2601.17921,2026,cc-open,A,auto,ShapLoRA: Allocation of Low-rank Adaption on Large Language Models via Shapley Value Inspired Importance Estimation
+2601.22708,2026,cc-open,A,auto,"A Unified Study of LoRA Variants: Taxonomy, Review, Codebase, and Empirical Evaluation"
+2602.00084,2026,cc-open,A,auto,Why LoRA Resists Label Noise: A Theoretical Framework for Noise-Robust Parameter-Efficient Fine-Tuning
+2602.00451,2026,arxiv-default,A,auto,Stabilizing Decentralized Federated Fine-Tuning via Topology-Aware Alternating LoRA
+2602.01522,2026,arxiv-default,A,auto,When Is Rank-1 Enough? Geometry-Guided Initialization for Parameter-Efficient Fine-Tuning
+2602.10404,2026,cc-open,A2,auto,Modular Multi-Task Learning for Chemical Reaction Prediction
+2602.10993,2026,cc-restricted,A,auto,LoRA-Squeeze: Simple and Effective Post-Tuning and In-Tuning Compression of LoRA Modules
+2602.12284,2026,arxiv-default,A2,auto,A Lightweight LLM Framework for Disaster Humanitarian Information Classification
+2602.14728,2026,arxiv-default,A,auto,D2-LoRA: A Synergistic Approach to Differential and Directional Low-Rank Adaptation
+2602.19111,2026,arxiv-default,A,auto,Astra: Activation-Space Tail-Eigenvector Low-Rank Adaptation of Large Language Models
+2602.19926,2026,cc-open,A,auto,Rethinking LoRA for Privacy-Preserving Federated Learning in Large Models
+2602.20727,2026,cc-open,A,auto,ID-LoRA: Efficient Low-Rank Adaptation Inspired by Matrix Interpolative Decomposition
+2602.21222,2026,cc-open,A,auto,Task-Aware LoRA Adapter Composition via Similarity Retrieval in Vector Databases
+2602.22911,2026,cc-open,A,auto,CeRA: Breaking the Linear Ceiling of Low-Rank Adaptation with Non-linearity Retained at Inference
+2603.00191,2026,cc-open,A,auto,Task-Driven Subspace Decomposition for Knowledge Sharing and Isolation in LoRA-based Continual Learning
+2603.00573,2026,cc-restricted,A,auto,CoMoL: Efficient Mixture of LoRA Experts via Dynamic Core Space Merging
+2603.02224,2026,cc-open,A,auto,Subspace Geometry Governs Catastrophic Forgetting in Low-Rank Adaptation
+2603.03959,2026,cc-restricted,A,auto,LoRA-MME: Multi-Model Ensemble of LoRA-Tuned Encoders for Code Comment Classification
+2603.08058,2026,arxiv-default,A,auto,Stabilized Fine-Tuning with LoRA in Federated Learning: Mitigating the Side Effect of Client Size and Rank via the Scaling Factor
+2603.09684,2026,arxiv-default,A,auto,On Catastrophic Forgetting in Low-Rank Decomposition-Based Parameter-Efficient Fine-Tuning
+2603.12378,2026,cc-open,A,auto,NeuroLoRA: Context-Aware Neuromodulation for Parameter-Efficient Multi-Task Adaptation
+2603.13792,2026,cc-open,A,auto,IGU-LoRA: Adaptive Rank Allocation via Integrated Gradients and Uncertainty-Aware Scoring
+2603.16044,2026,cc-open,A2,auto,Enhancing Linguistic Generalization of VLA: Fine-Tuning OpenVLA via Synthetic Instruction Augmentation
+2603.21418,2026,arxiv-default,A,auto,Efficient Fine-Tuning Methods for Portuguese Question Answering: A Comparative Study of PEFT on BERTimbau and Exploratory Evaluation of Generative LLMs
+2603.21970,2026,arxiv-default,A,auto,"Parameter-Efficient Fine-Tuning for Medical Text Summarization: A Comparative Study of Lora, Prompt Tuning, and Full Fine-Tuning"
+2603.29824,2026,cc-open,A,auto,Curvature-Guided LoRA: Matching Full Fine-Tuning in Function Space
+2604.01694,2026,arxiv-default,A,auto,MiCA Learns More Knowledge Than LoRA and Full Fine-Tuning
+2604.02352,2026,cc-restricted,A,auto,An Initial Exploration of Contrastive Prompt Tuning to Generate Energy-Efficient Code
+2604.05426,2026,cc-open,A,auto,ALTO: Adaptive LoRA Tuning and Orchestration for Heterogeneous LoRA Training Workloads
+2604.06253,2026,cc-open,A2,auto,FLeX: Fourier-based Low-rank EXpansion for multilingual transfer
+2604.06291,2026,cc-restricted,A,auto,TalkLoRA: Communication-Aware Mixture of Low-Rank Adaptation for Large Language Models
+2604.13368,2026,arxiv-default,A,auto,TLoRA+: A Low-Rank Parameter-Efficient Fine-Tuning Method for Large Language Models
+2604.15351,2026,arxiv-default,A,auto,Aletheia: Gradient-Guided Layer Selection for Efficient LoRA Fine-Tuning Across Architectures
+2604.15589,2026,cc-open,A2,auto,LLM attribution analysis across different fine-tuning strategies and model scales for automated code compliance
+2604.16615,2026,cc-restricted,B,manual_keep,Beyond Feature Fusion: Contextual Bayesian PEFT for Multimodal Uncertainty Estimation
+2604.17751,2026,arxiv-default,A,auto,HiP-LoRA: Budgeted Spectral Plasticity for Robust Low-Rank Adaptation
+2604.18124,2026,cc-open,A,auto,TLoRA: Task-aware Low Rank Adaptation of Large Language Models
+2604.19048,2026,arxiv-default,A,auto,SAMoRA: Semantic-Aware Mixture of LoRA Experts for Task-Adaptive Learning
+2604.19321,2026,cc-open,A,auto,RDP LoRA: Geometry-Driven Identification for Parameter-Efficient Adaptation in Large Language Models
+2604.21901,2026,arxiv-default,B,manual_keep,GiVA: Gradient-Informed Bases for Vector-Based Adaptation
+2604.25421,2026,cc-restricted,A2,auto,FED-FSTQ: Fisher-Guided Token Quantization for Communication-Efficient Federated Fine-Tuning of LLMs on Edge Devices
+2604.26340,2026,arxiv-default,A,auto,Adaptive and Fine-grained Module-wise Expert Pruning for Efficient LoRA-MoE Fine-Tuning
+2604.27796,2026,cc-open,A,auto,Post-Optimization Adaptive Rank Allocation for LoRA
+2605.01959,2026,arxiv-default,B,manual_keep,Flexi-LoRA with Input-Adaptive Ranks: Efficient Finetuning for Speech and Reasoning Tasks
+2605.04948,2026,arxiv-default,A,auto,Adapting Large Language Models to a Low-Resource Agglutinative Language: A Comparative Study of LoRA and QLoRA for Bashkir
+2605.06183,2026,arxiv-default,A,auto,Rethinking Adapter Placement: A Dominant Adaptation Module Perspective
+2605.07706,2026,cc-open,A2,auto,Bayesian Fine-tuning in Projected Subspaces
+2605.07850,2026,cc-open,A2,auto,MatryoshkaLoRA: Learning Accurate Hierarchical Low-Rank Representations for LLM Fine-Tuning
+2605.08174,2026,arxiv-default,A2,auto,CERSA: Cumulative Energy-Retaining Subspace Adaptation for Memory-Efficient Fine-Tuning
+2605.08177,2026,arxiv-default,A,auto,Echo-LoRA: Parameter-Efficient Fine-Tuning via Cross-Layer Representation Injection
+2605.12345,2026,cc-open,A,auto,Output Composability of QLoRA PEFT Modules for Plug-and-Play Attribute-Controlled Text Generation
+2605.13162,2026,cc-open,A2,auto,Continual Fine-Tuning of Large Language Models via Program Memory
+2605.13936,2026,cc-open,A2,auto,"Towards the Next Frontier of LLMs, Training on Private Data: A Cross-Domain Benchmark for Federated Fine-Tuning"
+2605.14055,2026,cc-open,A,auto,PEML: Parameter-efficient Multi-Task Learning with Optimized Continuous Prompts
+2605.14841,2026,cc-open,A2,auto,GPart: End-to-End Isometric Fine-Tuning via Global Parameter Partitioning
+2605.16470,2026,cc-open,A,auto,Strategic Over-Parameterization for Generalizable Low-Rank Adaptation
+2605.17774,2026,cc-open,A,auto,Internalizing Tool Knowledge in Small Language Models via QLoRA Fine-Tuning
+2605.18795,2026,cc-open,A,auto,HELLoRA: Hot Experts Layer-Level Low-Rank Adaptation for Mixture-of-Experts Models
+2605.18822,2026,cc-open,A,auto,Hybrid-LoRA: Bridging Full Fine-Tuning and Low-Rank Adaptation for Post-Training
+2605.19028,2026,cc-restricted,A2,auto,Learning When to Adapt
+2605.21147,2026,arxiv-default,A,auto,SMoA: Spectrum Modulation Adapter for Parameter-Efficient Fine-Tuning
+2605.21217,2026,cc-open,A,auto,Federated LoRA Fine-Tuning for LLMs via Collaborative Alignment
+2605.22869,2026,cc-restricted,A,auto,FuRA: Full-Rank Parameter-Efficient Fine-Tuning with Spectral Preconditioning
+2605.25565,2026,cc-open,A2,auto,RotMoLE: Enhancing Mixture of Low-Rank Experts through Rotational Gating Mechanism
+2605.29317,2026,cc-restricted,A,auto,FoRA: Fisher-orthogonal Rank Adaptation for Parameter-Efficient Fine-Tuning
+2605.29580,2026,cc-open,A,auto,On the Construction and Implications of Low-Loss Valleys in LoRA-based Bayesian Inference
+2605.30640,2026,cc-open,A,auto,CSULoRA: Closest Safe Update Low-Rank Adaptation
+2606.04325,2026,cc-restricted,A,auto,Parameter-Efficient Fine-Tuning with Learnable Rank
+2606.06492,2026,arxiv-default,A,auto,Code2LoRA: Hypernetwork-Generated Adapters for Code Language Models under Software Evolution
+2606.06920,2026,cc-open,A,auto,The Fine-Tuning Trap: Evaluating Negative Transfer and the Role of PEFT in Sub-1B Mathematical Reasoning
+2606.25700,2026,arxiv-default,A,auto,Memory-Efficient Policy Libraries with Low-Rank Adaptation in Reinforcement Learning
+2606.26290,2026,cc-restricted,A,auto,SSM Adapters via Hankel Reduced-order Modeling: Injection Site Determines Task Suitability in Long-Context Fine-Tuning
+2606.28117,2026,cc-open,A,auto,When One Adapter Speaks for Many: Discovering Low-Rank Redundancy in Continual Fine-Tuning
+2606.28992,2026,cc-open,A2,auto,Fine-Tuning General-Purpose Large Language Models for Agricultural Applications:A Reproducible Framework and Evaluation Protocol Based on Qwen3-8B
+2606.31717,2026,arxiv-default,A,auto,Nonlinearity-Aware LoRA: Structured Gate Adaptation under Low-Rank Constraints
+2606.31813,2026,cc-open,A,auto,Geometry-Preserving Orthonormal Initialization for Low-Rank Adaptation in RLVR
+2607.01789,2026,arxiv-default,A,auto,EPnG: Adaptive Expert Prune-and-Grow for Parameter-Efficient MoE Fine-tuning
+2607.05114,2026,cc-restricted,A,auto,Localized LoRA-MoE: Mixture of Low-Rank Experts With Adaptive Routing
+2607.09757,2026,arxiv-default,A,auto,RSRA: Training-Free Probing of Representation Sensitivity for Efficient LoRA Rank Allocation
+2607.11940,2026,arxiv-default,A,auto,CARE-LoRA: Compressed Activation REconstruction for Memory-Efficient LoRA
+2607.16252,2026,arxiv-default,A,auto,SOS-LoRA: Static Orthogonal-Subspace Low-Rank Adaptation with Fixed Multi-Scale Scaling
+2607.19391,2026,cc-open,A,auto,LAARA: Layer-Aware Adaptive Rank Allocation for Parameter-Efficient Fine-Tuning
+2607.20205,2026,arxiv-default,A,auto,Statistical Inference for Rank Allocation in Low-Rank Adaptation
+2607.21612,2026,cc-open,A,auto,Procedural Knowledge Is Not Low-Rank: Why LoRA Fails to Internalize Multi-Step Procedures
+2607.21680,2026,arxiv-default,A,auto,Encoding Invisible Causation for Bridge Diagnostic Agents: Triple-Guided Retrieval-Augmented Fine-Tuning with QLoRA
+2607.21978,2026,cc-open,A,auto,MoE$^2$-LoRA: When MoE Models Meet MoE-style Low-Rank Adaptation
+2607.22251,2026,cc-open,A,auto,IFCLoRA: Topology-Aware Rank Allocation for Parameter-Efficient Fine-Tuning
+2607.25583,2026,cc-open,A,auto,"How Small Can You Go? A Controlled Study of LoRA Rank, Target Modules, and Quantization Trade-offs for Text-to-SQL on a 60M-Parameter Model"
+2607.29601,2026,arxiv-default,A2,auto,The Parts Are Greater Than the Sum: Automated Task Sequencing for Efficient Training of Multi-Policy LLMs
+2608.00042,2026,cc-open,A2,auto,Trustworthiness Costs of Domain Adaptation in Small Language Models:A Cross-Architecture Empirical Study
+2608.01142,2026,cc-open,A,auto,EulerLoRA: Rank-Driven Jump Dynamics for Calibrated Parameter-Efficient Fine-Tuning
+2608.01471,2026,arxiv-default,A,auto,Two-Stage Bengali Sentiment Classification: Domain Adaptation Through Continual Learning and Parameter-Efficient Fine-Tuning
+2608.01521,2026,cc-open,A,auto,MineGrad: Gradient Inversion Attacks on LoRA Fine-Tuning
+2608.03275,2026,arxiv-default,A,auto,MoEGen: Mixture-of-Experts for Instance-Adaptive LoRA Generation
+2608.04488,2026,cc-open,A,auto,Energy- and Memory-Efficient PEFT Methods for Personalized On-Device SLMs on Consumer GPUs
+2608.10144,2026,arxiv-default,A,auto,SeFoRA: Sketch-Aggregated Federated Low-Rank Adaptation with Heterogeneous Client Ranks
+2608.12328,2026,arxiv-default,B,manual_keep,LoRA-Diffusion: Parameter-Efficient Fine-Tuning via Low-Rank Trajectory Decomposition
+2608.21408,2026,cc-open,A,auto,Hate Speech Classification In Roman Urdu: A Comparative Study On Parameter Efficient Fine-Tuning And Prompt Engineering
+2608.25677,2026,cc-open,A,auto,Learning New Facts with QLoRA: An Acquisition-Retention Frontier
+2608.29790,2026,cc-open,A2,auto,HiVe: Beyond Static Prompts for Multitask Learning via Hierarchy-based Vertical Mixture-of-Experts
+2609.00078,2026,cc-open,A,auto,RW-LoRA: Communication-Efficient Decentralized LoRA Fine-Tuning via Random Walks
+2609.02639,2026,cc-open,A,auto,TaRA: Training-Aware Low-Rank Adaptation Initialization
+2609.04526,2026,cc-open,A,auto,Scale-QLoRA: Code-Invariant Adapter Merging for Native 4-bit Microscaling LLMs
+2609.05885,2026,cc-open,A,auto,One Rate Is Not Enough: Adaptive Anisotropic Learning Rates for LoRA Fine-Tuning
+2609.06072,2026,cc-open,A,auto,ACE: Adapter Consolidation across Experts for Parameter-Efficient Fine-Tuning of MoE LLMs
+2609.25058,2026,cc-open,A,auto,ChainDoRA: Tensor-Train Factorized Weight-Decomposed Low-Rank Adaptation for Parameter-Efficient LLM Fine-Tuning
+2609.28998,2026,arxiv-default,A,auto,Automatic Rank Allocation for Low-Rank Adaptation in Large Language Models via lp Regularization
+2609.33927,2026,cc-restricted,A,auto,Optimizing the Phi-2 Small Language Model for Real-time Chatbot Applications Using Parameter-Efficient Fine-Tuning (PEFT) with QLoRA Quantization
+2609.37027,2026,arxiv-default,A,auto,Beyond Low-Rank Parameterization: Narrowing the Gap Between LoRA and Full Fine-Tuning via Gradient Decomposition
+2609.37033,2026,arxiv-default,A2,auto,FedLAFP: Low-Rank Aggregation Meets Full-Rank Personalization in Federated Fine-Tuning
+2609.39390,2026,cc-restricted,A,auto,Decoupled and Distilled: Task-Adaptive LoRA-Teachers with Ensemble Knowledge Transfer for Few-Shot Class-Incremental Learning
+2609.39839,2026,cc-open,A,auto,Dynamic LoRA-Experts and Prototype-Ensemble Matching for Class-Incremental Learning
+2610.00665,2026,arxiv-default,A2,auto,Analysis of Quantized and Efficiently Adapted Protein Language Models
+2610.01702,2026,cc-open,A2,auto,Task-Oriented Rank Adaptation for Continual Learning in Text Classification
+2610.05800,2026,arxiv-default,A,auto,Adaptive Utilization of Low-Rank Adaptation via Conditioned Gating
+2610.06542,2026,cc-open,A,auto,A Fine-Grained Analysis of the LoRA Fine-Tuning Landscape with Implications for Data Selection
+2610.08049,2026,arxiv-default,A,auto,A Riemannian Geometry for Low-rank Adaptation
+2610.08669,2026,cc-open,A,auto,MemFLoRA: Memory-Floor LoRA for CNN Adaptation at the Edge
+2610.09122,2026,cc-open,B,manual_keep,Are Parameter-Efficient Fine-tuning Methods Really Different?
+2610.11620,2026,arxiv-default,A2,auto,Where to Adapt Matters: Layer-Selective Fine-Tuning for Capability Retention
+2610.16664,2026,arxiv-default,A,auto,Making LoRA Identifiable: Orthogonal Alignment for Continual Learning
+2610.19700,2026,arxiv-default,A2,auto,ReGRA: Residual-Gradient Adaptation for Complementary Low-Rank Fine-Tuning
+2610.24123,2026,cc-restricted,A,auto,Prefix-Tuning for Arbitrary Output Sequences on Pretrained Transformers
+2610.29134,2026,arxiv-default,A,auto,NormTune: Norm-Guided Parameter-Efficient Fine-Tuning for Reasoning-Intensive Tasks
+2610.34589,2026,arxiv-default,A,auto,HARP-LoRA: Hierarchy-Conditioned Rank Projection for Low-Rank Adaptation in Scientific Table Understanding
+2610.34756,2026,cc-open,A,auto,Mechanistic Insights into LoRA: Layer Sparsity for Adaptive Fine-Tuning via Path Patching
+2610.37206,2026,cc-open,A2,auto,SimplexLoRA: Dynamic Rank Updating via Alternating Minimization with Simplex Projection
+2610.39455,2026,arxiv-default,A,auto,Sparse Fine-Tuning for Parameter-Efficient Adversarial Training
+2611.00187,2026,arxiv-default,A,auto,CAPER: Circuit-Aware Parameter-Efficient Reasoning in LLMs for Analog Verification
+2611.00935,2026,cc-open,A2,auto,Labadain-MedQA: A Tetun Medical QA Dataset for Fine-Tuning and Evaluating Large Language Models
+2611.01089,2026,cc-open,A,auto,Scute: Exact Batched Serving for PEFT Adapters Beyond LoRA
+2611.04239,2026,arxiv-default,A,auto,LIRA: A More Interpretable Dynamic Loss-Informed Rank Allocation for Low-Rank Adaptation
+2611.04462,2026,arxiv-default,A2,auto,SaMA: Morpho Adaptation via Asymmetric Expansion of Kronecker Product
+2611.04931,2026,cc-open,A,auto,Modulating Merging Strengths via Joint Loss Estimation for LoRA-based Continual Learning
+2611.10248,2026,cc-open,A,auto,FedLoVA: Value-Only Aggregation for Federated LoRA Fine-Tuning of Large Language Models
+2611.10797,2026,cc-open,A2,auto,"Adapting Large Language Models via Multi-Task Learning for Mental Health Problem, Emotion, and Sentiment Detection"
+2611.17191,2026,cc-open,A,auto,Maximizing Capacity Utilization of LoRA Adapters for Mitigating the Learning-Forgetting Trade-off
+2611.17784,2026,cc-open,A2,auto,Direction or Magnitude? Learning Scalars over Task-Calibrated Directions
+2611.22334,2026,cc-open,A,auto,BQ-LoRA: Binary-Quantized Low-Rank Adapters as Implicit Regularizers for Parameter-Efficient Fine-Tuning
+2611.23205,2026,cc-open,A,auto,Fine-Tuning Gemma 4 Edge Models for MATLAB Signal-Processing Code with SFT and QLoRA on a Laptop iGPU
+2611.29286,2026,cc-restricted,A2,auto,LLM-Based Assistant for Dog Care Guidance
+2611.36255,2026,cc-open,A,auto,Investigating the Role of Reasoning Augmentation in Parameter-Efficient Fine-Tuning for Implicit Sentiment Analysis
+2611.36481,2026,cc-open,A,auto,Collaboration through Diversity and Specialization via Orthogonality for Improved LoRA-based MoE
