@@ -26,3 +26,4 @@ def test_rerun_appends_and_never_overwrites(tmp_path, monkeypatch):
     assert [r["id"] for r in lines] == ["1.1", "2.2"]
     assert fetched == ["2.2"]                   # no repeated requests for known ids
     assert lines[1]["license_class"] == "cc-open"
+ 
