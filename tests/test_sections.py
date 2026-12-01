@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from peft_rag.sections import fetch_html, is_usable, parse_sections, usability_issues
+from peft_rag.sections import fetch_html, is_usable, load_rows, parse_sections, usability_issues
 
 # Hand-written page. Heading markup copied from a real arXiv/LaTeXML page (LoRA, 2106.09685);
 # the body markup (paragraphs, math, tables, footer) follows LaTeXML conventions but is simplified.
@@ -151,3 +151,12 @@ def test_source_newlines_are_not_line_breaks():
         "<p class='ltx_p'>learnable\nsoft prompt\n  embeddings.</p>"
     )
     assert parse_sections(html)["sections"][0]["text"] == "learnable soft prompt embeddings."
+
+
+def test_load_rows_reads_csv_and_jsonl(tmp_path: Path):
+    (tmp_path / "c.csv").write_text(
+        "id,year,license_class,tier,decision,title\n2401.00001,2024,cc-open,A,auto,Some title\n", encoding="utf-8")
+    rows = load_rows(tmp_path / "c.csv")
+    assert rows[0]["id"] == "2401.00001" and rows[0]["title"] == "Some title"
+    (tmp_path / "c.jsonl").write_text('{"id": "1"}\n', encoding="utf-8")
+    assert load_rows(tmp_path / "c.jsonl") == [{"id": "1"}]
