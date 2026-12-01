@@ -158,3 +158,4 @@ def test_build_can_exclude_an_automatically_kept_paper(tmp_path):
     assert [r["id"] for r in rows] == ["2401.00002"]
     decisions = json.loads((out / "review_decisions.json").read_text(encoding="utf-8"))
     assert decisions["excluded_manually"] == ["2401.00001"]
+ 
