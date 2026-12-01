@@ -11,6 +11,7 @@ Run:  python -m peft_rag.sections --limit 30
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import re
 import urllib.error
@@ -234,6 +235,16 @@ def fetch_html(arxiv_id: str, cache_dir: Path) -> str | None:
     return html
 
 
+def load_rows(path: str | Path) -> list[dict]:
+    """Rows with at least an 'id': a JSONL file of candidates or the corpus.csv written by corpus.py."""
+    p = Path(path)
+    if p.suffix == ".csv":
+        with p.open(encoding="utf-8", newline="") as f:
+            return list(csv.DictReader(f))
+    with p.open(encoding="utf-8") as f:
+        return [json.loads(line) for line in f if line.strip()]
+
+
 def _outline(parsed: dict, preview: int = 150, n_preview: int = 3) -> str:
     lines = []
     for s in parsed["sections"]:
@@ -245,18 +256,21 @@ def _outline(parsed: dict, preview: int = 150, n_preview: int = 3) -> str:
 
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description="Download arXiv HTML and split papers into sections.")
-    ap.add_argument("--candidates", default="data/processed/candidates.jsonl")
+    ap.add_argument("--candidates", default="data/processed/candidates.jsonl",
+                    help="candidates.jsonl or data/corpus/corpus.csv")
     ap.add_argument("--out", default="data/processed/sections.jsonl")
     ap.add_argument("--cache", default="data/raw/html")
-    ap.add_argument("--limit", type=int, default=30)
+    ap.add_argument("--limit", type=int, default=30, help="0 = all papers")
     ap.add_argument("--show", default=None, help="print the outline of this arXiv id")
     ap.add_argument("--section", default=None, help="with --show: print the full text of this section label")
     args = ap.parse_args(argv)
 
-    with open(args.candidates, encoding="utf-8") as f:
-        rows = [json.loads(line) for line in f if line.strip()][: args.limit]
+    rows = load_rows(args.candidates)
+    if args.limit:
+        rows = rows[: args.limit]
 
     statuses: Counter = Counter()
+    problems: list[tuple[str, str]] = []
     parsed_by_id: dict[str, dict] = {}
     first_ok = None
     out = Path(args.out)
@@ -271,6 +285,8 @@ def main(argv: list[str] | None = None) -> None:
                 status = "ok" if is_usable(parsed) else "unusable"
             parsed_by_id[row["id"]] = parsed
             statuses[status] += 1
+            if status != "ok":
+                problems.append((row["id"], status))
             sizes = [s["n_chars"] for s in parsed["sections"]] or [0]
             empty = sum(1 for sec in parsed["sections"] if sec["n_chars"] == 0)
             print(f"{row['id']:<12} {status:<9} sections={len(parsed['sections']):>3} empty={empty:>2} "
@@ -284,6 +300,7 @@ def main(argv: list[str] | None = None) -> None:
                                   ensure_ascii=False) + "\n")
 
     print("\nstatus counts:", dict(statuses))
+    print("papers that are not ok:", problems)
     shown = args.show or first_ok
     if shown in parsed_by_id and parsed_by_id[shown]["sections"]:
         print(f"\noutline of {shown}: {parsed_by_id[shown]['title']}")
