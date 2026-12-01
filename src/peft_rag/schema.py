@@ -61,3 +61,4 @@ def validate_items(items: list[QAItem]) -> list[str]:
     for item in items:
         errors += item.validate()
     return errors
+ 
