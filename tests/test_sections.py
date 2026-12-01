@@ -160,3 +160,4 @@ def test_load_rows_reads_csv_and_jsonl(tmp_path: Path):
     assert rows[0]["id"] == "2401.00001" and rows[0]["title"] == "Some title"
     (tmp_path / "c.jsonl").write_text('{"id": "1"}\n', encoding="utf-8")
     assert load_rows(tmp_path / "c.jsonl") == [{"id": "1"}]
+ 
