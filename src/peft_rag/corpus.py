@@ -1,11 +1,11 @@
-"""Fetch arXiv's HTML rendering of a paper and split it into sections.
+"""Topical pre-filter for the candidate papers and the explicit corpus list.
 
-The markup is LaTeXML's: titles are <h1>..<h6 class="ltx_title ltx_title_<kind>">, numbers live in
-<span class="ltx_tag">. Section ids are the visible numbers ("4.1", "A", "D.1") plus "abstract".
-Paragraph-level headings are kept inline, the reference list is dropped, formulas become their
-LaTeX ``alttext``. Downloaded pages are cached locally (data/raw/ is git-ignored).
+audit : print a random sample of the kept papers so you can count the off-scope ones.
+score : classify every candidate (A / A2 = keep, B = needs a human look, drop) and print the review list.
+build : write data/corpus/corpus.csv from tiers A and A2 plus the B papers you chose to keep.
 
-Run:  python -m peft_rag.sections --limit 30
+The thresholds are a first version: they are heuristics on title and abstract, not a measurement of
+topical relevance. Every drop reason is recorded so the effect of the rules can be inspected.
 """
 
 from __future__ import annotations
@@ -13,302 +13,236 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import random
 import re
-import urllib.error
 from collections import Counter
-from html.parser import HTMLParser
 from pathlib import Path
 
-from peft_rag.arxiv_meta import http_get
+TERMS = {
+    "parameter-efficient": r"parameter[- ]efficient",
+    "peft": r"\bpeft\b",
+    "lora": r"\blora\b",
+    "qlora": r"\bqlora\b",
+    "low-rank adaptation": r"low[- ]rank (?:adapt|update)",
+    "adapter": r"\badapters?\b",
+    "prefix-tuning": r"prefix[- ]tuning",
+    "prompt-tuning": r"prompt[- ]tuning|p-tuning|(?:soft|continuous) prompts?",
+    "dora": r"\bdora\b",
+}
+_TERMS = {name: re.compile(rx, re.IGNORECASE) for name, rx in TERMS.items()}
 
-HTML_URL = "https://arxiv.org/html/{arxiv_id}"
-HEADING_TAGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
-SKIP_TAGS = {"script", "style", "nav", "svg", "noscript", "footer", "header", "button"}
-SECTION_KINDS = {"abstract", "section", "subsection", "subsubsection", "appendix"}
-BODY_KINDS = {"section", "subsection", "subsubsection", "appendix"}
+# Off-domain signals in the TITLE send a paper to manual review (they never drop it automatically).
+_OFF_DOMAIN = re.compile(
+    r"\b(object detection|images?|vision|visual|speech|asr|whisper|robot\w*|imitation learning|aerial|"
+    r"remote sensing|video|segmentation|diffusion|audio|3d|time[- ]series|forecasting|neural fields?)\b",
+    re.IGNORECASE,
+)
+# "LoRa" the radio technology, not LoRA the fine-tuning method.
+_RADIO = re.compile(r"lorawan|lpwan|\biot\b|wireless|internet of things|long[- ]range|low[- ]power wide", re.IGNORECASE)
 
+# Scope: language models. Distinct words per domain are counted in title + abstract.
+_TEXT = re.compile(
+    r"\b(language models?|llms?|nlp|natural language|text|bert|gpt\w*|llama\w*|roberta|t5|instruction tuning|"
+    r"question answering|summari[sz]ation|translation|code generation)\b",
+    re.IGNORECASE,
+)
+_NON_TEXT = re.compile(
+    r"\b(images?|vision|visual|vit|speech|audio|asr|whisper|diffusion|robot\w*|video|segmentation|"
+    r"object detection|point clouds?|remote sensing|imaging|3d|time[- ]series|forecasting|neural fields?)\b",
+    re.IGNORECASE,
+)
+# "hate speech" is text; "text-to-image" is not a language-model signal (but "image" still counts as non-text).
+_FALSE_FRIENDS = re.compile(r"hate speech|free speech", re.IGNORECASE)
+_NOT_TEXT_SIGNAL = re.compile(r"text[- ]to[- ](?:image|video|speech)", re.IGNORECASE)
 
-def _norm(text: str) -> str:
-    return " ".join(text.replace("\xa0", " ").split())
-
-
-def _clean(text: str) -> str:
-    text = text.replace("\xa0", " ")
-    text = re.sub(r"[ \t\r\f\v]+", " ", text)
-    text = re.sub(r" ?\n ?", "\n", text)
-    text = re.sub(r"\n{2,}", "\n", text)
-    return text.strip()
-
-
-def _slug(text: str) -> str:
-    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
-
-
-def _classes(attrs) -> set[str]:
-    return set((dict(attrs).get("class") or "").split())
-
-
-class _Parser(HTMLParser):
-    def __init__(self) -> None:
-        super().__init__()
-        self.title = ""
-        self.sections: list[dict] = []
-        self._cur: dict | None = None
-        self._skip = 0
-        self._math = 0
-        self._heading: dict | None = None
-        self._tag_depth = 0
-        self._unnumbered = 0
-        self._used_labels: set[str] = set()
-        self._tables: list[bool] = []
-        self.heading_kinds: Counter = Counter()
-
-    # --- helpers -------------------------------------------------------
-    def _emit(self, text: str) -> None:
-        if self._heading is not None:
-            self._heading["buf"].append(text)
-            if self._tag_depth:
-                self._heading["tagbuf"].append(text)
-        elif self._cur is not None and not self._cur["skip"]:
-            self._cur["buf"].append(text)
-
-    def _finish_heading(self) -> None:
-        h = self._heading
-        self._heading = None
-        self._tag_depth = 0
-        full = _norm("".join(h["buf"]))
-        tag_text = _norm("".join(h["tagbuf"]))
-        kind = h["kind"]
-        self.heading_kinds[kind] += 1
-        title = full[len(tag_text):].strip() if tag_text and full.startswith(tag_text) else full
-        label = re.sub(r"^Appendix\s+", "", tag_text).rstrip(".").strip() or None
-        if kind == "document":
-            self.title = full
-        elif kind in SECTION_KINDS or kind == "bibliography":
-            if kind == "abstract":
-                label = "abstract"
-            elif label is None and kind != "bibliography":
-                self._unnumbered += 1
-                label = _slug(title) or f"u{self._unnumbered}"
-                if label in self._used_labels:
-                    label = f"{label}-{self._unnumbered}"
-            if label:
-                self._used_labels.add(label)
-            sec = {"kind": kind, "label": label, "title": title, "buf": [], "skip": kind == "bibliography"}
-            self.sections.append(sec)
-            self._cur = sec
-        elif self._cur is not None and not self._cur["skip"]:
-            end = "" if full[-1:] in ".:!?" else "."
-            self._cur["buf"].append(f"\n{full}{end} ")  # paragraph-level heading stays inline
-
-    # --- HTMLParser hooks ---------------------------------------------
-    def handle_starttag(self, tag, attrs):
-        if self._skip:
-            if tag in SKIP_TAGS:
-                self._skip += 1
-            return
-        if tag in SKIP_TAGS:
-            self._skip = 1
-            return
-        if tag == "math":
-            attr = dict(attrs)
-            alt = attr.get("alttext")
-            if alt and not self._math:
-                if self._heading is not None:
-                    self._emit(alt)
-                elif attr.get("display") == "block":
-                    self._emit(f"$${alt}$$")
-                else:
-                    self._emit(f"${alt}$")
-            self._math += 1
-            return
-        if self._math:
-            return
-        classes = _classes(attrs)
-        if tag == "table":
-            self._tables.append(any("eqn" in c or "equation" in c for c in classes))
-            return
-        if tag in HEADING_TAGS and "ltx_title" in classes:
-            kind = next((c[len("ltx_title_"):] for c in classes if c.startswith("ltx_title_")), "other")
-            self._heading = {"tag": tag, "kind": kind, "buf": [], "tagbuf": []}
-            self._tag_depth = 0
-        elif self._heading is not None and tag == "span":
-            if self._tag_depth:
-                self._tag_depth += 1
-            elif "ltx_tag" in classes:
-                self._tag_depth = 1
-
-    def handle_endtag(self, tag):
-        if self._skip:
-            if tag in SKIP_TAGS:
-                self._skip -= 1
-            return
-        if tag == "math":
-            self._math = max(0, self._math - 1)
-            return
-        if self._math:
-            return
-        if self._heading is not None:
-            if tag == "span" and self._tag_depth:
-                self._tag_depth -= 1
-            elif tag == self._heading["tag"]:
-                self._finish_heading()
-            return
-        if tag == "table" and self._tables:
-            self._tables.pop()
-            if self._cur is not None and not self._cur["skip"]:
-                self._cur["buf"].append("\n")
-            return
-        if self._cur is None or self._cur["skip"]:
-            return
-        in_table = bool(self._tables)
-        in_equation = in_table and self._tables[-1]
-        if tag == "tr":
-            self._cur["buf"].append("\n")
-        elif tag in {"td", "th"}:
-            self._cur["buf"].append(" " if in_equation else " | ")
-        elif tag in {"p", "li", "figcaption"}:
-            self._cur["buf"].append(" " if in_table else "\n")
-
-    def handle_data(self, data):
-        if self._skip or self._math:
-            return
-        # Newlines in the HTML source are just whitespace; real line breaks come from block tags.
-        self._emit(re.sub(r"\s+", " ", data))
+MIN_YEAR = 2019
+MIN_ABSTRACT_AUTO = 3   # distinct PEFT terms in the abstract needed to keep a paper whose title has none
 
 
-def parse_sections(html: str) -> dict:
-    """Return {'title': str, 'sections': [{'kind','label','title','text','n_chars'}]}."""
-    parser = _Parser()
-    parser.feed(html)
-    parser.close()
-    sections = []
-    for s in parser.sections:
-        if s["skip"]:
-            continue
-        text = _clean("".join(s["buf"]))
-        sections.append(
-            {"kind": s["kind"], "label": s["label"], "title": s["title"], "text": text, "n_chars": len(text)}
-        )
-    return {"title": parser.title, "sections": sections, "heading_kinds": dict(parser.heading_kinds)}
+def arxiv_year(arxiv_id: str) -> int | None:
+    """Submission year from the identifier (the OAI 'created' field is not reliable for this)."""
+    m = re.match(r"^(\d{2})\d{2}\.\d{4,5}$", arxiv_id)
+    if m:
+        return 2000 + int(m.group(1))
+    m = re.match(r"^[a-z.-]+/(\d{2})\d{2}\d{3}$", arxiv_id)
+    if m:
+        yy = int(m.group(1))
+        return 1900 + yy if yy >= 91 else 2000 + yy
+    return None
 
 
-def usability_issues(parsed: dict, min_sections: int = 3, min_chars: int = 5000) -> list[str]:
-    """Reasons why a parsed page does not look like a real paper (empty list = usable).
-
-    Text of subsections counts too: many papers keep most text below the top-level headings.
-    The title is not required here, it can be taken from the arXiv metadata instead.
-    """
-    issues = []
-    top = [s for s in parsed["sections"] if s["kind"] in {"section", "appendix"}]
-    if len(top) < min_sections:
-        issues.append(f"few_sections({len(top)})")
-    total = sum(s["n_chars"] for s in parsed["sections"] if s["kind"] in BODY_KINDS)
-    if total < min_chars:
-        issues.append(f"short_text({total})")
-    return issues
+def domain_terms(title: str, abstract: str) -> tuple[list[str], list[str]]:
+    """Distinct text-domain and non-text-domain words found in title + abstract."""
+    text = _FALSE_FRIENDS.sub(" ", f"{title} {abstract}")
+    texts = sorted({m.group(0).lower() for m in _TEXT.finditer(_NOT_TEXT_SIGNAL.sub(" ", text))})
+    non_texts = sorted({m.group(0).lower() for m in _NON_TEXT.finditer(text)})
+    return texts, non_texts
 
 
-def is_usable(parsed: dict, min_sections: int = 3, min_chars: int = 5000) -> bool:
-    """A real paper has several top-level sections and a reasonable amount of text."""
-    return not usability_issues(parsed, min_sections, min_chars)
+def matched_terms(text: str) -> list[str]:
+    return [name for name, rx in _TERMS.items() if rx.search(text)]
 
 
-def fetch_html(arxiv_id: str, cache_dir: Path) -> str | None:
-    """Download (or read from cache) the HTML page; None if arXiv has no HTML for this paper."""
-    safe = arxiv_id.replace("/", "_")
-    page = cache_dir / f"{safe}.html"
-    missing = cache_dir / f"{safe}.404"
-    if page.exists():
-        return page.read_text(encoding="utf-8")
-    if missing.exists():
-        return None
-    cache_dir.mkdir(parents=True, exist_ok=True)
-    try:
-        html = http_get(HTML_URL.format(arxiv_id=arxiv_id))
-    except urllib.error.HTTPError as e:
-        if e.code == 404:
-            missing.touch()
-            return None
-        raise
-    page.write_text(html, encoding="utf-8")
-    return html
+def classify(rec: dict, min_abstract_auto: int = MIN_ABSTRACT_AUTO) -> dict:
+    title, abstract = rec.get("title", "") or "", rec.get("abstract", "") or ""
+    year = arxiv_year(rec["id"])
+    t_terms, a_terms = matched_terms(title), matched_terms(abstract)
+    flags = sorted({m.group(0).lower() for m in _OFF_DOMAIN.finditer(_FALSE_FRIENDS.sub(" ", title))})
+    text_terms, nontext_terms = domain_terms(title, abstract)
+    terms = set(t_terms) | set(a_terms)
+
+    if year is not None and year < MIN_YEAR:
+        tier, reason = "drop", "before_2019"
+    elif _RADIO.search(f"{title} {abstract}") and not (terms - {"lora"}):
+        tier, reason = "drop", "lora_radio"
+    elif not terms:
+        tier, reason = "drop", "no_peft_terms"
+    elif not t_terms and len(a_terms) == 1:
+        tier, reason = "drop", "weak_signal"
+    elif len(nontext_terms) >= 2 and not text_terms:
+        tier, reason = "drop", "non_text_domain"
+    elif len(nontext_terms) >= 2 and len(nontext_terms) > len(text_terms):
+        tier, reason = "B", "mixed_domain"
+    elif t_terms and not flags:
+        tier, reason = "A", "title_term"
+    elif not t_terms and len(a_terms) >= min_abstract_auto and not flags:
+        tier, reason = "A2", "abstract_terms"
+    else:
+        tier, reason = "B", "off_domain_title" if flags else "few_abstract_terms"
+    return {
+        "id": rec["id"], "title": title, "abstract": abstract, "year": year,
+        "license_class": rec.get("license_class"), "tier": tier, "reason": reason,
+        "title_terms": t_terms, "abstract_terms": a_terms, "flags": flags,
+        "text_terms": text_terms, "nontext_terms": nontext_terms,
+    }
 
 
-def load_rows(path: str | Path) -> list[dict]:
-    """Rows with at least an 'id': a JSONL file of candidates or the corpus.csv written by corpus.py."""
-    p = Path(path)
-    if p.suffix == ".csv":
-        with p.open(encoding="utf-8", newline="") as f:
-            return list(csv.DictReader(f))
-    with p.open(encoding="utf-8") as f:
+def _read_jsonl(path: str | Path) -> list[dict]:
+    with open(path, encoding="utf-8") as f:
         return [json.loads(line) for line in f if line.strip()]
 
 
-def _outline(parsed: dict, preview: int = 150, n_preview: int = 3) -> str:
-    lines = []
-    for s in parsed["sections"]:
-        lines.append(f"  [{s['label']!s:>8}] {s['kind']:<10} {s['n_chars']:>6} chars  {s['title'][:70]}")
-    for s in parsed["sections"][:n_preview]:
-        lines.append(f"--- {s['label']}: {s['text'][:preview]!r}")
-    return "\n".join(lines)
+def _dedupe(rows: list[dict]) -> list[dict]:
+    seen, out = set(), []
+    for r in rows:
+        if r["id"] not in seen:
+            seen.add(r["id"])
+            out.append(r)
+    return out
+
+
+def review_order(scored: list[dict]) -> list[dict]:
+    """Tier B papers, most PEFT-like first (stable, so the numbering does not move between runs)."""
+    b = [s for s in scored if s["tier"] == "B"]
+    return sorted(b, key=lambda s: (-(len(s["title_terms"]) + len(s["abstract_terms"])), s["id"]))
+
+
+def cmd_score(args) -> None:
+    scored = [classify(r) for r in _dedupe(_read_jsonl(args.candidates))]
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("w", encoding="utf-8") as f:
+        for s in scored:
+            f.write(json.dumps(s, ensure_ascii=False) + "\n")
+
+    print(f"{len(scored)} candidates -> tiers:", dict(Counter(s["tier"] for s in scored)))
+    print("drop reasons:", dict(Counter(s["reason"] for s in scored if s["tier"] == "drop")))
+    kept = [s for s in scored if s["tier"] in {"A", "A2"}]
+    print("kept automatically (A+A2) by year:", dict(sorted(Counter(s["year"] for s in kept).items())))
+    print("kept automatically by licence class:", dict(Counter(s["license_class"] for s in kept)))
+
+    order = review_order(scored)
+    print(f"\n=== review list: showing {min(args.show, len(order))} of {len(order)} tier-B papers ===")
+    for i, s in enumerate(order[: args.show], 1):
+        print(f"[{i:>2}] {s['id']} | {s['year']} | {s['license_class']} | "
+              f"terms={','.join(dict.fromkeys(s['title_terms'] + s['abstract_terms']))} | flags={','.join(s['flags'])} | "
+              f"text={s['text_terms']} nontext={s['nontext_terms']}")
+        print(f"     {s['title'][:120]}")
+        print(f"     abstract: {' '.join(s['abstract'].split())[:240]}")
+
+
+def cmd_audit(args) -> None:
+    """Print a seeded random sample of automatically kept papers, to measure how many are off-scope."""
+    kept = sorted((s for s in _read_jsonl(args.scored) if s["tier"] in {"A", "A2"}), key=lambda s: s["id"])
+    sample = random.Random(args.seed).sample(kept, min(args.n, len(kept)))
+    print(f"audit sample: {len(sample)} of {len(kept)} automatically kept papers (seed={args.seed})")
+    for i, s in enumerate(sample, 1):
+        print(f"[{i:>2}] {s['id']} | {s['tier']} | {s['title'][:120]}")
+        print(f"     abstract: {' '.join(s['abstract'].split())[:200]}")
+
+
+def cmd_build(args) -> None:
+    scored = _read_jsonl(args.scored)
+    order = review_order(scored)
+    shown = order[: args.reviewed]
+    keep = {x.strip() for x in args.keep.split(",") if x.strip()}
+    exclude = {x.strip() for x in args.exclude.split(",") if x.strip()}
+    unknown = (keep | exclude) - {s["id"] for s in scored}
+    if unknown:
+        raise SystemExit(f"unknown ids (not in {args.scored}): {sorted(unknown)}")
+    already = sorted(i for i in keep if any(s["id"] == i and s["tier"] in {"A", "A2"} for s in scored))
+    if already:
+        print(f"note: already included automatically, nothing to do for: {already}")
+
+    chosen = []
+    for s in scored:
+        if s["id"] in exclude:  # manual removal of an automatically kept paper
+            continue
+        if s["tier"] in {"A", "A2"}:
+            chosen.append((s, "auto"))
+        elif s["id"] in keep:  # tier B, or a manual override of an automatic drop
+            chosen.append((s, "manual_keep"))
+    chosen.sort(key=lambda x: x[0]["id"])
+    if len(chosen) > args.max:
+        rng = random.Random(args.seed)
+        chosen = sorted(rng.sample(chosen, args.max), key=lambda x: x[0]["id"])
+        print(f"WARNING: corpus capped at {args.max} by seeded random sampling (seed={args.seed})")
+
+    out_dir = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    with (out_dir / "corpus.csv").open("w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["id", "year", "license_class", "tier", "decision", "title"])
+        for s, decision in chosen:
+            w.writerow([s["id"], s["year"], s["license_class"], s["tier"], decision, s["title"]])
+    decisions = {
+        "reviewed_ids": [s["id"] for s in shown],
+        "kept_after_review": sorted(keep),
+        "excluded_manually": sorted(exclude),
+        "rules": {"min_year": MIN_YEAR, "min_abstract_auto": MIN_ABSTRACT_AUTO, "terms": TERMS},
+    }
+    (out_dir / "review_decisions.json").write_text(json.dumps(decisions, indent=2), encoding="utf-8")
+
+    print(f"corpus: {len(chosen)} papers -> {out_dir / 'corpus.csv'}")
+    print("by decision:", dict(Counter(d for _, d in chosen)))
+    print("by licence class:", dict(Counter(s['license_class'] for s, _ in chosen)))
+    print("by year:", dict(sorted(Counter(s['year'] for s, _ in chosen).items())))
 
 
 def main(argv: list[str] | None = None) -> None:
-    ap = argparse.ArgumentParser(description="Download arXiv HTML and split papers into sections.")
-    ap.add_argument("--candidates", default="data/processed/candidates.jsonl",
-                    help="candidates.jsonl or data/corpus/corpus.csv")
-    ap.add_argument("--out", default="data/processed/sections.jsonl")
-    ap.add_argument("--cache", default="data/raw/html")
-    ap.add_argument("--limit", type=int, default=30, help="0 = all papers")
-    ap.add_argument("--show", default=None, help="print the outline of this arXiv id")
-    ap.add_argument("--section", default=None, help="with --show: print the full text of this section label")
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sc = sub.add_parser("score", help="classify candidates and print the review list")
+    sc.add_argument("--candidates", default="data/processed/candidates.jsonl")
+    sc.add_argument("--out", default="data/processed/scored.jsonl")
+    sc.add_argument("--show", type=int, default=80, help="how many tier-B papers to print")
+    sc.set_defaults(func=cmd_score)
+    au = sub.add_parser("audit", help="sample automatically kept papers to estimate the error rate")
+    au.add_argument("--scored", default="data/processed/scored.jsonl")
+    au.add_argument("--n", type=int, default=40)
+    au.add_argument("--seed", type=int, default=7)
+    au.set_defaults(func=cmd_audit)
+    bd = sub.add_parser("build", help="write the explicit corpus list")
+    bd.add_argument("--scored", default="data/processed/scored.jsonl")
+    bd.add_argument("--out-dir", default="data/corpus")
+    bd.add_argument("--keep", default="", help="comma-separated ids of tier-B papers to keep")
+    bd.add_argument("--exclude", default="", help="comma-separated ids to remove even if kept automatically")
+    bd.add_argument("--reviewed", type=int, default=80, help="how many tier-B papers were shown by score --show")
+    bd.add_argument("--max", type=int, default=300)
+    bd.add_argument("--seed", type=int, default=42)
+    bd.set_defaults(func=cmd_build)
     args = ap.parse_args(argv)
-
-    rows = load_rows(args.candidates)
-    if args.limit:
-        rows = rows[: args.limit]
-
-    statuses: Counter = Counter()
-    problems: list[tuple[str, str]] = []
-    parsed_by_id: dict[str, dict] = {}
-    first_ok = None
-    out = Path(args.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    with out.open("w", encoding="utf-8") as fout:
-        for row in rows:
-            html = fetch_html(row["id"], Path(args.cache))
-            if html is None:
-                status, parsed = "no_html", {"title": "", "sections": [], "heading_kinds": {}}
-            else:
-                parsed = parse_sections(html)
-                status = "ok" if is_usable(parsed) else "unusable"
-            parsed_by_id[row["id"]] = parsed
-            statuses[status] += 1
-            if status != "ok":
-                problems.append((row["id"], status))
-            sizes = [s["n_chars"] for s in parsed["sections"]] or [0]
-            empty = sum(1 for sec in parsed["sections"] if sec["n_chars"] == 0)
-            print(f"{row['id']:<12} {status:<9} sections={len(parsed['sections']):>3} empty={empty:>2} "
-                  f"chars={sum(sizes):>7} min={min(sizes):>6} max={max(sizes):>6}")
-            if status == "unusable":
-                print(f"{'':<12} issues={usability_issues(parsed)} headings={parsed['heading_kinds']}")
-            if status == "ok" and first_ok is None:
-                first_ok = row["id"]
-            fout.write(json.dumps({"id": row["id"], "status": status, "license_class": row.get("license_class"),
-                                   "title": parsed["title"] or row.get("title", ""), "sections": parsed["sections"]},
-                                  ensure_ascii=False) + "\n")
-
-    print("\nstatus counts:", dict(statuses))
-    print("papers that are not ok:", problems)
-    shown = args.show or first_ok
-    if shown in parsed_by_id and parsed_by_id[shown]["sections"]:
-        print(f"\noutline of {shown}: {parsed_by_id[shown]['title']}")
-        print(_outline(parsed_by_id[shown]))
-        if args.section:
-            match = [s for s in parsed_by_id[shown]["sections"] if s["label"] == args.section]
-            print(f"\n=== section {args.section} of {shown} ===")
-            print(match[0]["text"] if match else "(no such section label)")
+    args.func(args)
 
 
 if __name__ == "__main__":
