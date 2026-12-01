@@ -25,3 +25,4 @@ def test_unanswerable_must_be_empty():
 def test_duplicate_ids_detected():
     a = QAItem(id="c", lang="en", question="q", type="unanswerable", split="dev")
     assert any("duplicate" in e for e in validate_items([a, a]))
+ 
