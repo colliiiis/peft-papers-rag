@@ -10,4 +10,4 @@ generation:
   model: "TODO"             # chosen in step 4 after checking Colab T4 memory budget
 eval:
   seed: 42
-  dev_fraction: 0.5
+  dev_fraction: 0.4
