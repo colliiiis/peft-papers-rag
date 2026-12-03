@@ -258,7 +258,9 @@ def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description="Download arXiv HTML and split papers into sections.")
     ap.add_argument("--candidates", default="data/processed/candidates.jsonl",
                     help="candidates.jsonl or data/corpus/corpus.csv")
-    ap.add_argument("--out", default="data/processed/sections.jsonl")
+    ap.add_argument("--out", default=None,
+                    help="default: data/processed/sections.jsonl for a full run (--limit 0), "
+                         "data/processed/sections_sample.jsonl for a partial one")
     ap.add_argument("--cache", default="data/raw/html")
     ap.add_argument("--limit", type=int, default=30, help="0 = all papers")
     ap.add_argument("--show", default=None, help="print the outline of this arXiv id")
@@ -273,7 +275,7 @@ def main(argv: list[str] | None = None) -> None:
     problems: list[tuple[str, str]] = []
     parsed_by_id: dict[str, dict] = {}
     first_ok = None
-    out = Path(args.out)
+    out = Path(args.out or ("data/processed/sections_sample.jsonl" if args.limit else "data/processed/sections.jsonl"))
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", encoding="utf-8") as fout:
         for row in rows:
