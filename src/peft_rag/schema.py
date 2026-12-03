@@ -22,6 +22,9 @@ class QAItem:
     gold_docs: list[str] = field(default_factory=list)      # arXiv ids
     gold_sections: list[str] = field(default_factory=list)  # e.g. "2310.00000:4.2"
     answer: str | None = None                                # None only for unanswerable
+    base_id: str = ""                                        # shared by the RU and EN version of a question
+    evidence: str | None = None                              # short verbatim snippet from the gold section
+    source: str = ""                                         # "human" or "llm_edited"
 
     def validate(self) -> list[str]:
         errors = []
@@ -61,4 +64,3 @@ def validate_items(items: list[QAItem]) -> list[str]:
     for item in items:
         errors += item.validate()
     return errors
- 
